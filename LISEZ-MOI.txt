@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#f6f4ed">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <title>Import vers Clair Courses</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" href="./assets/icon-180.png">
+  <style>
+    :root{
+      color-scheme:light;
+      --bg:#f6f4ed;--surface:#fffefa;--soft:#eeeee5;--text:#203128;--muted:#66736b;
+      --accent:#2f6b4f;--accent2:#24543f;--accentSoft:#dceadf;--line:#d9ded7;
+      --warning:#9a6423;--warningSoft:#fff4db;--danger:#9a4038;
+    }
+    *{box-sizing:border-box}[hidden]{display:none!important}
+    html{min-width:320px;min-height:100%;background:var(--bg);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;-webkit-text-size-adjust:100%}
+    body{min-height:100vh;margin:0;padding:calc(18px + env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));color:var(--text);background:radial-gradient(circle at 100% 0,rgba(90,135,104,.12),transparent 24rem),var(--bg)}
+    button{font:inherit;cursor:pointer}
+    main{width:min(560px,100%);margin:0 auto}
+    .brand{display:flex;align-items:center;gap:12px;margin:4px 2px 18px}.brand-icon{display:grid;width:52px;height:52px;place-items:center;border-radius:16px;background:var(--accentSoft);font-size:27px}.brand h1{margin:0;font-size:1.55rem;letter-spacing:-.025em}.brand p{margin:3px 0 0;color:var(--muted);font-size:.9rem}
+    .card{padding:20px;border:1px solid var(--line);border-radius:22px;background:rgba(255,254,250,.96);box-shadow:0 16px 45px rgba(36,61,48,.1)}
+    .eyebrow{margin:0 0 6px;color:var(--accent);font-size:.75rem;font-weight:900;letter-spacing:.06em;text-transform:uppercase}
+    h2{margin:0;font-size:1.38rem;letter-spacing:-.02em}.lead{margin:8px 0 0;color:var(--muted);line-height:1.48}
+    .source{margin-top:16px;padding:14px;border-radius:15px;background:var(--soft)}.source strong{display:block;font-size:1.02rem}.source small{display:block;margin-top:4px;color:var(--muted);line-height:1.35}
+    .summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:14px}.summary-item{min-height:84px;padding:13px;border:1px solid var(--line);border-radius:14px;background:#fff}.summary-item strong{display:block;color:var(--accent2);font-size:1.45rem;line-height:1}.summary-item span{display:block;margin-top:7px;color:var(--muted);font-size:.78rem;font-weight:800;line-height:1.25}
+    .notice{margin-top:14px;padding:13px 14px;border-radius:14px;color:var(--accent2);background:var(--accentSoft);font-size:.9rem;font-weight:750;line-height:1.42}.notice.warning{color:#704819;background:var(--warningSoft)}.notice.error{color:var(--danger);background:#fae9e7}
+    .anomalies{margin:8px 0 0;padding-left:20px}.anomalies li+li{margin-top:5px}
+    .received{margin-top:16px}.received h3{margin:0 0 9px;font-size:1rem}.received-list{display:grid;gap:8px}.received-item{padding:12px;border:1px solid var(--line);border-radius:13px;background:#fff}.received-main{font-weight:900;line-height:1.35}.received-meta{display:flex;flex-wrap:wrap;gap:6px 10px;margin-top:5px;color:var(--muted);font-size:.78rem;line-height:1.35}.received-status{font-weight:900}.received-status.new{color:var(--accent2)}.received-status.compatible{color:#356b46}.received-status.incompatible{color:var(--warning)}.received-status.reserve{color:var(--muted)}.received-existing{margin-top:5px;color:var(--muted);font-size:.78rem;line-height:1.35}.received-exact{margin-top:4px;color:var(--muted);font-size:.76rem}
+    .actions{display:grid;gap:9px;margin-top:18px}.action{min-height:52px;padding:9px 14px;border:1px solid var(--line);border-radius:14px;color:var(--text);background:#fff;font-weight:900}.action.primary{border-color:var(--accent);color:#fff;background:var(--accent)}.action.secondary{border-color:#a8c6b0;color:var(--accent2);background:var(--accentSoft)}.action:disabled{cursor:default;opacity:.5}
+    .loading{text-align:center}.spinner{width:42px;height:42px;margin:4px auto 16px;border:4px solid #dce5dd;border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+    .result{text-align:center}.result-icon{font-size:44px}.result h2{margin-top:10px}.result-details{margin:12px 0 0;color:var(--muted);line-height:1.5}.open-link{display:inline-flex;min-height:52px;margin-top:18px;padding:0 18px;align-items:center;justify-content:center;border-radius:14px;color:#fff;background:var(--accent);font-weight:900;text-decoration:none}
+    @media(min-width:480px){.summary{grid-template-columns:repeat(3,minmax(0,1fr))}.actions{grid-template-columns:1fr 1fr}.actions .cancel{grid-column:1/-1}}
+    @media(prefers-reduced-motion:reduce){.spinner{animation:none}}
+  </style>
+</head>
+<body>
+  <main>
+    <header class="brand">
+      <div class="brand-icon" aria-hidden="true">🛒</div>
+      <div><h1>Clair Courses</h1><p>Réception depuis Mon Carnet</p></div>
+    </header>
+
+    <section class="card loading" id="loading" aria-live="polite">
+      <div class="spinner" aria-hidden="true"></div>
+      <h2>Préparation du résumé…</h2>
+      <p class="lead">Votre liste actuelle n’est pas encore modifiée.</p>
+    </section>
+
+    <section class="card" id="preview-card" hidden>
+      <p class="eyebrow" id="preview-eyebrow">Liste reçue</p>
+      <h2 id="preview-title">Vérifier avant l’ajout</h2>
+      <p class="lead" id="preview-lead">Choisissez ce que Clair Courses doit faire.</p>
+
+      <div class="source">
+        <strong id="source-label"></strong>
+        <small id="source-details"></small>
+      </div>
+
+      <div class="summary" aria-label="Résumé de l’import">
+        <div class="summary-item"><strong id="count-received">0</strong><span>articles reçus</span></div>
+        <div class="summary-item"><strong id="count-new">0</strong><span>nouveaux</span></div>
+        <div class="summary-item"><strong id="count-existing">0</strong><span>déjà présents</span></div>
+        <div class="summary-item"><strong id="count-compatible">0</strong><span>fusions compatibles</span></div>
+        <div class="summary-item"><strong id="count-incompatible">0</strong><span>à garder séparés</span></div>
+        <div class="summary-item"><strong id="count-reserve">0</strong><span>réserves décochées</span></div>
+      </div>
+
+      <section class="received" aria-labelledby="received-title">
+        <h3 id="received-title">Articles reçus</h3>
+        <div class="received-list" id="received-items"></div>
+      </section>
+
+      <div class="notice" id="status-notice"></div>
+      <div class="notice warning" id="anomaly-notice" hidden>
+        <strong id="anomaly-title"></strong>
+        <ul class="anomalies" id="anomaly-list"></ul>
+      </div>
+
+      <div class="actions" id="actions">
+        <button class="action secondary" id="replace-button" type="button">Remplacer les courses de Mon Carnet</button>
+        <button class="action primary" id="add-button" type="button">Ajouter à ma liste actuelle</button>
+        <button class="action cancel" id="cancel-button" type="button">Annuler</button>
+      </div>
+    </section>
+
+    <section class="card result" id="result-card" hidden aria-live="polite">
+      <div class="result-icon" id="result-icon" aria-hidden="true">✓</div>
+      <h2 id="result-title"></h2>
+      <p class="result-details" id="result-details"></p>
+      <a class="open-link" href="./">Ouvrir Clair Courses</a>
+    </section>
+
+    <section class="card result" id="error-card" hidden role="alert">
+      <div class="result-icon" aria-hidden="true">!</div>
+      <h2>Import impossible</h2>
+      <p class="result-details" id="error-details"></p>
+      <a class="open-link" href="./">Ouvrir Clair Courses</a>
+    </section>
+  </main>
+
+  <script src="./assets/clair-import-core.js"></script>
+  <script>
+  (() => {
+    "use strict";
+
+    const STORAGE_KEY = "clairCourses.state";
+    const PREVIOUS_KEY = "clairCourses.previousList.v9";
+    const TRANSFER_PREFIX = "monCarnet.clairCourses.transfer.v1:";
+    const TRANSFER_ALIASES = ["mc-import:v1:", "monCarnet.clairCourses.transfer.v1:"];
+    const TRANSFER_TTL = 30 * 60 * 1000;
+    const Core = window.ClairImportCore;
+    const $ = id => document.getElementById(id);
+    const buttons = [$("replace-button"), $("add-button"), $("cancel-button")];
+
+    let envelope = null;
+    let preview = null;
+    let stateRecord = null;
+    let transferKey = "";
+    let validationWarnings = [];
+
+    function readStateRecord() {
+      let raw = {};
+      try { raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}") || {}; }
+      catch (_) { raw = {}; }
+      const wrapped = Boolean(raw && raw.state && typeof raw.state === "object");
+      const source = wrapped ? raw.state : raw;
+      return {
+        raw,
+        wrapped,
+        source: source && typeof source === "object" ? source : {}
+      };
+    }
+
+    function writeState(nextState) {
+      const value = stateRecord.wrapped
+        ? { ...stateRecord.raw, state: nextState }
+        : nextState;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(value));
+    }
+
+    function safeDecode(value) {
+      try { return decodeURIComponent(value); }
+      catch (_) { return value; }
+    }
+
+    function parseStoredTransfer(rawValue) {
+      let parsed;
+      try { parsed = JSON.parse(rawValue); }
+      catch (_) { throw new Error("Le transfert reçu n’est pas un JSON valide."); }
+      if (parsed && typeof parsed === "object" && parsed.payload) {
+        const createdAtRaw = parsed.createdAt || parsed.sentAtTimestamp;
+        const expiresAtRaw = parsed.expiresAt;
+        const createdAt = Number(createdAtRaw) || Date.parse(createdAtRaw) || 0;
+        const expiresAt = Number(expiresAtRaw) || Date.parse(expiresAtRaw) || 0;
+        if (
+          (expiresAt && Date.now() > expiresAt) ||
+          (createdAt && Date.now() - createdAt > TRANSFER_TTL)
+        ) throw new Error("Ce transfert a expiré. Renvoyez la liste depuis Mon Carnet.");
+        return parsed.payload;
+      }
+      return parsed;
+    }
+
+    function findTransferByToken(token) {
+      const cleanToken = Core.clean(token, 180);
+      if (!cleanToken) throw new Error("Identifiant de transfert absent.");
+      const keys = [
+        `${TRANSFER_PREFIX}${cleanToken}`,
+        ...TRANSFER_ALIASES.map(prefix => `${prefix}${cleanToken}`)
+      ];
+      for (const key of [...new Set(keys)]) {
+        const raw = localStorage.getItem(key);
+        if (raw != null) {
+          transferKey = key;
+          return parseStoredTransfer(raw);
+        }
+      }
+      throw new Error("Le transfert n’est plus disponible. Renvoyez la liste depuis Mon Carnet.");
+    }
+
+    function loadIncoming() {
+      if (!Core) throw new Error("Le module d’import n’a pas pu être chargé.");
+      const query = new URLSearchParams(location.search);
+      const hash = location.hash || "";
+
+      if (query.get("transfer") || query.get("key")) {
+        try {
+          return { kind: "structured", payload: findTransferByToken(query.get("transfer") || query.get("key")) };
+        } catch (storageError) {
+          const hasFallback = hash.startsWith("#mcjson=") || hash.startsWith("#mcj=") || hash.startsWith("#mc=");
+          if (!hasFallback) throw storageError;
+          validationWarnings.push("Le stockage temporaire n’était pas accessible : la copie de secours incluse dans le lien a été utilisée.");
+        }
+      }
+      if (hash.startsWith("#mci=")) {
+        return { kind: "structured", payload: findTransferByToken(safeDecode(hash.slice(5))) };
+      }
+      if (hash.startsWith("#mcjson=")) {
+        const text = safeDecode(hash.slice(8));
+        try { return { kind: "structured", payload: JSON.parse(text) }; }
+        catch (_) { throw new Error("Le transfert JSON est illisible."); }
+      }
+      if (hash.startsWith("#mcj=")) {
+        try { return { kind: "structured", payload: JSON.parse(Core.decodeBase64Url(hash.slice(5))) }; }
+        catch (_) { throw new Error("Le transfert JSON encodé est illisible."); }
+      }
+      if (hash.startsWith("#mc=")) {
+        return { kind: "legacy", payload: safeDecode(hash.slice(4)) };
+      }
+      throw new Error("Aucune liste n’a été reçue.");
+    }
+
+    function formatDate(value) {
+      const date = new Date(value);
+      if (Number.isNaN(date.getTime())) return "date non disponible";
+      return new Intl.DateTimeFormat("fr-FR", {
+        dateStyle: "medium",
+        timeStyle: "short"
+      }).format(date);
+    }
+
+    function sourceTypeLabel(value) {
+      return {
+        recipe: "Recette",
+        planner: "Planning",
+        menu: "Menu",
+        legacy: "Ancien format"
+      }[value] || Core.clean(value, 60);
+    }
+
+    function renderReceivedItems() {
+      const root = $("received-items");
+      root.textContent = "";
+      const labels = {
+        new: "Nouveau",
+        compatible: "Sera regroupé",
+        incompatible: "Restera séparé",
+        reserve: "Réserve décochée"
+      };
+      (preview.details || []).forEach(detail => {
+        const row = document.createElement("div");
+        row.className = "received-item";
+
+        const main = document.createElement("div");
+        main.className = "received-main";
+        main.textContent = detail.purchaseLabel || detail.displayName;
+        row.append(main);
+
+        const meta = document.createElement("div");
+        meta.className = "received-meta";
+        const aisle = document.createElement("span");
+        aisle.textContent = detail.aisle || "Divers";
+        const status = document.createElement("span");
+        status.className = `received-status ${detail.status || "new"}`;
+        status.textContent = labels[detail.status] || "À vérifier";
+        meta.append(aisle, status);
+        row.append(meta);
+
+        if (detail.exactLabel && detail.purchaseLabel && Core.normalize(detail.exactLabel) !== Core.normalize(detail.purchaseLabel)) {
+          const exact = document.createElement("div");
+          exact.className = "received-exact";
+          exact.textContent = `Besoin exact : ${detail.exactLabel}`;
+          row.append(exact);
+        }
+
+        if (Array.isArray(detail.existingLabels) && detail.existingLabels.length) {
+          const existing = document.createElement("div");
+          existing.className = "received-existing";
+          existing.textContent = `Déjà dans la liste : ${detail.existingLabels.join(" · ")}`;
+          row.append(existing);
+        }
+        root.append(row);
+      });
+    }
+
+    function showPreview() {
+      $("loading").hidden = true;
+      $("preview-card").hidden = false;
+      $("source-label").textContent = envelope.sourceLabel;
+      $("source-details").textContent = `${sourceTypeLabel(envelope.sourceType)} · envoyé le ${formatDate(envelope.sentAt)}`;
+      $("count-received").textContent = String(preview.receivedCount);
+      $("count-new").textContent = String(preview.newCount);
+      $("count-existing").textContent = String(preview.existingCount);
+      $("count-compatible").textContent = String(preview.compatibleCount);
+      $("count-incompatible").textContent = String(preview.incompatibleCount);
+      $("count-reserve").textContent = String(preview.reserveCount);
+      $("anomaly-list").textContent = "";
+      $("anomaly-notice").hidden = true;
+      renderReceivedItems();
+
+      if (preview.duplicate) {
+        $("preview-eyebrow").textContent = "Envoi déjà reçu";
+        $("preview-title").textContent = "Cette liste a déjà été importée";
+        $("preview-lead").textContent = "Choisissez explicitement comment traiter ce nouvel envoi.";
+        $("replace-button").textContent = "Remplacer l’import précédent";
+        $("add-button").textContent = "Ajouter malgré tout";
+        $("status-notice").classList.add("warning");
+        $("status-notice").textContent = "Aucun doublon ne sera créé sans votre confirmation.";
+      } else if (preview.anomalyCount) {
+        $("status-notice").classList.add("warning");
+        $("status-notice").textContent = `Attention : ${preview.anomalyCount} point${preview.anomalyCount > 1 ? "s" : ""} mérite${preview.anomalyCount > 1 ? "nt" : ""} une vérification avant l’envoi.`;
+      } else {
+        if (!preview.traceableImportCount && Array.isArray(stateRecord.source.items) && stateRecord.source.items.length) {
+          $("status-notice").textContent = "Aucune anomalie détectée. Les anciennes lignes sans provenance identifiable seront conservées. Les prochains remplacements seront ensuite précis.";
+        } else {
+          $("status-notice").textContent = preview.incompatibleCount
+            ? `Attention : ${preview.incompatibleCount} produit${preview.incompatibleCount > 1 ? "s ont" : " a"} des unités incompatibles et restera séparé.`
+            : "Aucune anomalie détectée. Les quantités compatibles seront regroupées et les articles manuels resteront protégés.";
+        }
+      }
+
+      if (preview.anomalyCount) {
+        $("anomaly-notice").hidden = false;
+        $("anomaly-title").textContent = `${preview.anomalyCount} point${preview.anomalyCount > 1 ? "s" : ""} à vérifier`;
+        preview.anomalies.slice(0, 6).forEach(message => {
+          const item = document.createElement("li");
+          item.textContent = message;
+          $("anomaly-list").append(item);
+        });
+      }
+    }
+
+    function setBusy(value) {
+      buttons.forEach(button => { button.disabled = value; });
+    }
+
+    function clearTransport() {
+      if (transferKey) {
+        try { localStorage.removeItem(transferKey); }
+        catch (_) {}
+      }
+      history.replaceState(null, "", location.pathname);
+    }
+
+    function showResult(title, details, icon) {
+      $("preview-card").hidden = true;
+      $("loading").hidden = true;
+      $("error-card").hidden = true;
+      $("result-card").hidden = false;
+      $("result-icon").textContent = icon || "✓";
+      $("result-title").textContent = title;
+      $("result-details").textContent = details;
+    }
+
+    function apply(mode, allowDuplicate) {
+      setBusy(true);
+      try {
+        const beforeItems = Array.isArray(stateRecord.source.items) ? stateRecord.source.items : [];
+        try { localStorage.setItem(PREVIOUS_KEY, JSON.stringify(beforeItems)); }
+        catch (_) {}
+        const result = Core.applyImport(stateRecord.source, envelope, {
+          mode,
+          allowDuplicate: Boolean(allowDuplicate)
+        });
+        writeState(result.state);
+        clearTransport();
+        const parts = [
+          result.summary.added ? `${result.summary.added} ajouté${result.summary.added > 1 ? "s" : ""}` : "",
+          result.summary.merged ? `${result.summary.merged} regroupé${result.summary.merged > 1 ? "s" : ""}` : "",
+          result.summary.incompatible ? `${result.summary.incompatible} gardé${result.summary.incompatible > 1 ? "s" : ""} séparé${result.summary.incompatible > 1 ? "s" : ""}` : "",
+          result.summary.removedItems ? `${result.summary.removedItems} ancien${result.summary.removedItems > 1 ? "s" : ""} import${result.summary.removedItems > 1 ? "s" : ""} remplacé${result.summary.removedItems > 1 ? "s" : ""}` : "",
+          result.summary.manualPreserved ? `${result.summary.manualPreserved} article${result.summary.manualPreserved > 1 ? "s manuels préservés" : " manuel préservé"}` : "",
+          result.summary.ignoredReserve ? `${result.summary.ignoredReserve} réserve${result.summary.ignoredReserve > 1 ? "s" : ""} non envoyée${result.summary.ignoredReserve > 1 ? "s" : ""}` : ""
+        ].filter(Boolean);
+        showResult(
+          "Liste prête",
+          parts.join(" · ") || "La liste a été reçue sans modifier les articles déjà présents.",
+          "✓"
+        );
+      } catch (error) {
+        setBusy(false);
+        showError(error && error.message || "L’import n’a pas pu être enregistré.");
+      }
+    }
+
+    function cancel() {
+      clearTransport();
+      showResult("Import annulé", "Aucune donnée de Clair Courses n’a été modifiée.", "×");
+    }
+
+    function showError(message) {
+      $("loading").hidden = true;
+      $("preview-card").hidden = true;
+      $("result-card").hidden = true;
+      $("error-card").hidden = false;
+      $("error-details").textContent = message;
+    }
+
+    function start() {
+      try {
+        stateRecord = readStateRecord();
+        const incoming = loadIncoming();
+        let validation;
+        if (incoming.kind === "legacy") {
+          validation = Core.legacyContractFromText(incoming.payload);
+          validationWarnings = ["Ancien format reçu : les articles restent compatibles, mais leur provenance antérieure n’était pas traçable."];
+        } else {
+          validation = Core.validateContract(incoming.payload);
+          validationWarnings = [...validationWarnings, ...(validation.warnings || [])];
+        }
+        if (!validation.valid || !validation.envelope) {
+          throw new Error((validation.errors || []).join(" ") || "Aucun article reconnu.");
+        }
+        envelope = validation.envelope;
+        preview = Core.previewImport(stateRecord.source, envelope, validationWarnings);
+        showPreview();
+      } catch (error) {
+        showError(error && error.message || "L’import n’a pas pu être préparé.");
+      }
+    }
+
+    $("replace-button").addEventListener("click", () => {
+      if (preview && preview.duplicate) apply("replace-duplicate", true);
+      else apply("replace", false);
+    });
+    $("add-button").addEventListener("click", () => {
+      apply("add", Boolean(preview && preview.duplicate));
+    });
+    $("cancel-button").addEventListener("click", cancel);
+
+    if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
+      addEventListener("load", () => navigator.serviceWorker.register("./service-worker.js", { updateViaCache: "none" }).catch(() => {}));
+    }
+    start();
+  })();
+  </script>
+</body>
+</html>

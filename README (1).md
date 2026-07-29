@@ -1,0 +1,9 @@
+CLAIR COURSES V8.01
+
+Cette étape ajoute le nouvel écran d’accueil :
+- résumé des articles et rayons restants ;
+- estimation simple du temps de courses ;
+- grand bouton « Commencer les courses » ;
+- accès direct à « Nouvelle liste » et à l’import depuis Chat.
+
+Les fonctions existantes sont conservées.

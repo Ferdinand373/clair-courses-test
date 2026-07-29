@@ -1,0 +1,542 @@
+"use strict";
+
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const Core = require("../assets/clair-import-core.js");
+
+const root = path.resolve(__dirname, "..");
+let passed = 0;
+
+function test(name, fn) {
+  try {
+    fn();
+    passed += 1;
+    process.stdout.write(`✓ ${name}\n`);
+  } catch (error) {
+    process.stderr.write(`✗ ${name}\n${error.stack}\n`);
+    process.exitCode = 1;
+  }
+}
+
+function contract(overrides = {}) {
+  return {
+    schemaVersion: 1,
+    importId: "import-001",
+    sourceType: "recipe",
+    sourceKey: "recipe:magret:3",
+    sourceLabel: "Magret pour 3 personnes",
+    sentAt: "2026-07-29T08:00:00.000Z",
+    items: [
+      {
+        productKey: "pomme-de-terre",
+        displayName: "Pommes de terre",
+        exactQuantity: 400,
+        exactUnit: "g",
+        purchaseLabel: "400 g",
+        aisle: "Fruits et légumes",
+        sources: [{ recipeId: "r1", recipeTitle: "Magret", rawText: "400 g de pommes de terre" }]
+      }
+    ],
+    ...overrides
+  };
+}
+
+function validated(raw) {
+  const result = Core.validateContract(raw);
+  assert.equal(result.valid, true, result.errors.join(" "));
+  return result.envelope;
+}
+
+function deterministicUid() {
+  let count = 0;
+  return () => `item-test-${++count}`;
+}
+
+test("contrat structuré V1 validé et unités culinaires normalisées", () => {
+  const envelope = validated(contract({
+    items: [
+      {
+        productKey: "huile-olive",
+        displayName: "Huile d’olive",
+        exactQuantity: 2,
+        exactUnit: "cuillères à soupe",
+        purchaseLabel: "2 c. à s.",
+        aisle: "Épicerie",
+        sources: []
+      }
+    ]
+  }));
+  assert.equal(envelope.items[0].exactUnit, "c. à s.");
+  assert.equal(Core.normalizeUnit("cuillère à café"), "c. à c.");
+});
+
+test("prévisualisation pure : aucune mutation avant choix", () => {
+  const state = {
+    version: 1009,
+    items: [{ id: "manual-1", name: "Papier toilette", quantity: "1 paquet", aisle: "Hygiène", checked: false, createdAt: 1 }],
+    products: [],
+    customSetting: { preserved: true }
+  };
+  const before = JSON.stringify(state);
+  const preview = Core.previewImport(state, validated(contract()), []);
+  assert.equal(preview.receivedCount, 1);
+  assert.equal(preview.newCount, 1);
+  assert.equal(JSON.stringify(state), before);
+});
+
+test("une recette seule est ajoutée avec sa provenance", () => {
+  const result = Core.applyImport(
+    { version: 1009, items: [], products: [] },
+    validated(contract()),
+    { mode: "add", now: 1000, uid: deterministicUid() }
+  );
+  assert.equal(result.state.items.length, 1);
+  assert.equal(result.state.items[0].quantity, "400 g");
+  assert.equal(result.state.items[0].mcContributions[0].origin, "mon-carnet");
+  assert.equal(result.state.mcImportHistory.length, 1);
+});
+
+test("plusieurs recettes successives fusionnent seulement les poids compatibles", () => {
+  const first = Core.applyImport(
+    { version: 1009, items: [], products: [] },
+    validated(contract()),
+    { mode: "add", now: 1000, uid: deterministicUid() }
+  ).state;
+  const secondEnvelope = validated(contract({
+    importId: "import-002",
+    sourceKey: "recipe:gratin:2",
+    sourceLabel: "Gratin",
+    items: [{
+      productKey: "pomme-de-terre",
+      displayName: "Pommes de terre",
+      exactQuantity: 600,
+      exactUnit: "g",
+      purchaseLabel: "600 g",
+      aisle: "Fruits et légumes",
+      sources: []
+    }]
+  }));
+  const result = Core.applyImport(first, secondEnvelope, { mode: "add", now: 2000, uid: deterministicUid() });
+  assert.equal(result.state.items.length, 1);
+  assert.equal(result.state.items[0].quantity, "1 kg");
+  assert.equal(result.state.items[0].mcContributions.length, 2);
+});
+
+test("import répété détecté par importId ou empreinte", () => {
+  const envelope = validated(contract());
+  const first = Core.applyImport(
+    { version: 1009, items: [], products: [] },
+    envelope,
+    { mode: "add", now: 1000, uid: deterministicUid() }
+  ).state;
+  const preview = Core.previewImport(first, envelope, []);
+  assert.ok(preview.duplicate);
+  assert.throws(
+    () => Core.applyImport(first, envelope, { mode: "add", now: 2000, uid: deterministicUid() }),
+    error => error && error.code === "DUPLICATE_IMPORT"
+  );
+});
+
+test("empreinte SHA-256 fournie par Mon Carnet est conservée et détectée", () => {
+  const supplied = "sha256:0123456789abcdef";
+  const envelope = validated(contract({ contentFingerprint: supplied }));
+  assert.equal(envelope.contentFingerprint, supplied);
+  assert.match(envelope.localFingerprint, /^fnv1a:/);
+  const first = Core.applyImport(
+    { version: 1009, items: [], products: [] },
+    envelope,
+    { mode: "add", now: 1000, uid: deterministicUid() }
+  ).state;
+  const replay = validated(contract({
+    importId: "import-replay",
+    contentFingerprint: supplied,
+    sentAt: "2026-07-29T11:00:00.000Z"
+  }));
+  assert.ok(Core.previewImport(first, replay, []).duplicate);
+});
+
+test("l’empreinte est indépendante de l’ordre des articles", () => {
+  const items = [
+    { productKey: "oeuf", displayName: "Œufs", exactQuantity: 2, exactUnit: "unité", purchaseLabel: "2", aisle: "Crèmerie", sources: [] },
+    { productKey: "citron-jaune", displayName: "Citron jaune", exactQuantity: 1, exactUnit: "unité", purchaseLabel: "1", aisle: "Fruits et légumes", sources: [] }
+  ];
+  const first = validated(contract({ items }));
+  const second = validated(contract({ importId: "autre-id", sentAt: "2026-07-29T10:00:00.000Z", items: [...items].reverse() }));
+  assert.equal(first.contentFingerprint, second.contentFingerprint);
+});
+
+test("Remplacer supprime seulement les contributions Mon Carnet et protège le manuel", () => {
+  const oldEnvelope = validated(contract({
+    importId: "old",
+    sourceKey: "recipe:old",
+    sourceLabel: "Ancienne recette",
+    items: [{ productKey: "saumon", displayName: "Saumon", exactQuantity: 300, exactUnit: "g", purchaseLabel: "300 g", aisle: "Poissonnerie", sources: [] }]
+  }));
+  const manualState = {
+    version: 1009,
+    items: [
+      { id: "manual-paper", name: "Papier toilette", quantity: "1 paquet", aisle: "Hygiène", checked: false, createdAt: 1 },
+      { id: "unknown", name: "Produit inconnu", quantity: "", aisle: "Divers", checked: false, createdAt: 2, legacyFlag: "préserver" }
+    ],
+    products: [],
+    customSetting: { keep: true }
+  };
+  const withOld = Core.applyImport(manualState, oldEnvelope, { mode: "add", now: 1000, uid: deterministicUid() }).state;
+  const replacement = validated(contract({
+    importId: "new",
+    sourceKey: "recipe:new",
+    sourceLabel: "Nouvelle recette",
+    items: [{ productKey: "poulet", displayName: "Poulet", exactQuantity: 1, exactUnit: "unité", purchaseLabel: "1 poulet", aisle: "Boucherie", sources: [] }]
+  }));
+  const result = Core.applyImport(withOld, replacement, { mode: "replace", now: 2000, uid: deterministicUid() });
+  const names = result.state.items.map(item => item.name);
+  assert.ok(names.includes("Papier toilette"));
+  assert.ok(names.includes("Produit inconnu"));
+  assert.ok(names.includes("Poulet"));
+  assert.ok(!names.includes("Saumon"));
+  assert.equal(result.state.customSetting.keep, true);
+  assert.equal(result.state.items.find(item => item.name === "Produit inconnu").legacyFlag, "préserver");
+});
+
+test("fusion manuel + import conserve deux contributions et survit au remplacement", () => {
+  const initial = {
+    version: 1009,
+    items: [{ id: "manual-potato", name: "Pommes de terre", quantity: "200 g", aisle: "Fruits et légumes", checked: false, createdAt: 1 }],
+    products: []
+  };
+  const added = Core.applyImport(initial, validated(contract({
+    items: [{
+      productKey: "pomme-de-terre",
+      displayName: "Pommes de terre",
+      exactQuantity: 300,
+      exactUnit: "g",
+      purchaseLabel: "300 g",
+      aisle: "Fruits et légumes",
+      sources: []
+    }]
+  })), { mode: "add", now: 1000, uid: deterministicUid() }).state;
+  assert.equal(added.items[0].quantity, "500 g");
+  assert.deepEqual(added.items[0].mcContributions.map(entry => entry.origin), ["manual", "mon-carnet"]);
+
+  const replacement = Core.applyImport(added, validated(contract({
+    importId: "new-import",
+    sourceKey: "recipe:carrots",
+    sourceLabel: "Carottes",
+    items: [{ productKey: "carotte", displayName: "Carottes", exactQuantity: 2, exactUnit: "unité", purchaseLabel: "2", aisle: "Fruits et légumes", sources: [] }]
+  })), { mode: "replace", now: 2000, uid: deterministicUid() }).state;
+  const potatoes = replacement.items.find(item => item.name === "Pommes de terre");
+  assert.ok(potatoes);
+  assert.equal(potatoes.quantity, "200 g");
+  assert.equal(potatoes.mcContributions.length, 1);
+  assert.equal(potatoes.mcContributions[0].origin, "manual");
+});
+
+test("unités incompatibles restent deux lignes, jamais « 2 + 300 g »", () => {
+  const state = {
+    version: 1009,
+    items: [{ id: "manual-tomato", name: "Tomates", quantity: "2", aisle: "Fruits et légumes", checked: false, createdAt: 1 }],
+    products: []
+  };
+  const envelope = validated(contract({
+    items: [{
+      productKey: "tomate",
+      displayName: "Tomates",
+      exactQuantity: 300,
+      exactUnit: "g",
+      purchaseLabel: "300 g",
+      aisle: "Fruits et légumes",
+      sources: []
+    }]
+  }));
+  const preview = Core.previewImport(state, envelope, []);
+  assert.equal(preview.incompatibleCount, 1);
+  const result = Core.applyImport(state, envelope, { mode: "add", now: 1000, uid: deterministicUid() });
+  assert.equal(result.state.items.length, 2);
+  assert.equal(result.summary.incompatible, 1);
+  assert.ok(result.state.items.every(item => !String(item.quantity).includes("+")));
+});
+
+test("produit de réserve décoché reste visible dans l’aperçu mais n’est pas importé", () => {
+  const envelope = validated(contract({
+    items: [
+      { productKey: "sel", displayName: "Sel", exactQuantity: null, exactUnit: "", purchaseLabel: "", aisle: "Épicerie", isReserve: true, sources: [] },
+      { productKey: "oeuf", displayName: "Œufs", exactQuantity: 2, exactUnit: "unité", purchaseLabel: "2", aisle: "Crèmerie", sources: [] }
+    ]
+  }));
+  const preview = Core.previewImport({ version: 1009, items: [], products: [] }, envelope, []);
+  assert.equal(preview.receivedCount, 2);
+  assert.equal(preview.reserveCount, 1);
+  assert.equal(preview.selectedCount, 1);
+  const result = Core.applyImport({ version: 1009, items: [], products: [] }, envelope, { mode: "add", now: 1000, uid: deterministicUid() });
+  assert.equal(result.state.items.length, 1);
+  assert.equal(result.state.items[0].name, "Œufs");
+  assert.equal(result.summary.ignoredReserve, 1);
+});
+
+test("ancien format #mc= reste analysable", () => {
+  const legacy = Core.legacyContractFromText("Fruits et légumes\n- 400 g de pommes de terre\n- 2 courgettes");
+  assert.equal(legacy.valid, true, legacy.errors.join(" "));
+  assert.equal(legacy.envelope.legacy, true);
+  assert.equal(legacy.envelope.items.length, 2);
+  assert.equal(legacy.envelope.items[0].productKey, "pomme-de-terre");
+});
+
+test("annulation fonctionnelle : préparer et prévisualiser n’écrivent rien", () => {
+  const state = { version: 1009, items: [], products: [], marker: "intact" };
+  const snapshot = JSON.stringify(state);
+  const envelope = validated(contract());
+  Core.previewImport(state, envelope, []);
+  assert.equal(JSON.stringify(state), snapshot);
+});
+
+test("sauvegarde JSON conserve historique, provenance et champs inconnus", () => {
+  const state = {
+    version: 1009,
+    items: [{ id: "manual", name: "Pain", quantity: "1", aisle: "Boulangerie", checked: false, createdAt: 1 }],
+    products: [],
+    unknownTopLevel: { keep: 42 }
+  };
+  const result = Core.applyImport(state, validated(contract()), { mode: "add", now: 1000, uid: deterministicUid() }).state;
+  const restored = JSON.parse(JSON.stringify(result));
+  assert.equal(restored.unknownTopLevel.keep, 42);
+  assert.equal(restored.mcImportHistory.length, 1);
+  assert.equal(restored.items.find(item => item.origin === "mon-carnet").mcContributions.length, 1);
+});
+
+test("syntaxe JavaScript valide dans les deux pages et le service worker", () => {
+  for (const file of ["index.html", "import.html"]) {
+    const html = fs.readFileSync(path.join(root, file), "utf8");
+    const inlineScripts = [...html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)];
+    assert.ok(inlineScripts.length > 0, `${file}: aucun script inline`);
+    inlineScripts.forEach(match => {
+      assert.doesNotThrow(() => new Function(match[1]), `${file}: erreur de syntaxe`);
+    });
+  }
+  assert.doesNotThrow(() => new Function(fs.readFileSync(path.join(root, "service-worker.js"), "utf8")));
+});
+
+test("écran de confirmation expose exactement trois actions avant import", () => {
+  const html = fs.readFileSync(path.join(root, "import.html"), "utf8");
+  const actionBlock = html.match(/<div class="actions" id="actions">([\s\S]*?)<\/div>/);
+  assert.ok(actionBlock);
+  const buttons = actionBlock[1].match(/<button\b/g) || [];
+  assert.equal(buttons.length, 3);
+  for (const id of ["replace-button", "add-button", "cancel-button"]) {
+    assert.equal((html.match(new RegExp(`id="${id}"`, "g")) || []).length, 1);
+  }
+});
+
+test("transport canonique, aliases et fallback historique restent acceptés", () => {
+  const html = fs.readFileSync(path.join(root, "import.html"), "utf8");
+  assert.match(html, /monCarnet\.clairCourses\.transfer\.v1:/);
+  assert.match(html, /mc-import:v1:/);
+  assert.match(html, /query\.get\("transfer"\)/);
+  assert.match(html, /#mci=/);
+  assert.match(html, /#mcjson=/);
+  assert.match(html, /#mcj=/);
+  assert.match(html, /#mc=/);
+  const startBody = html.match(/function start\(\)\s*\{([\s\S]*?)\n\s*\}\n\n\s*\$\("replace-button"\)/);
+  assert.ok(startBody);
+  assert.doesNotMatch(startBody[1], /writeState\s*\(|localStorage\.setItem\s*\(/);
+});
+
+test("service worker reste un cache statique et sépare accueil/import", () => {
+  const sw = fs.readFileSync(path.join(root, "service-worker.js"), "utf8");
+  assert.match(sw, /"\.\/import\.html"/);
+  assert.match(sw, /"\.\/assets\/clair-import-core\.js"/);
+  assert.match(sw, /pathname\.endsWith\("\/import\.html"\)/);
+  assert.doesNotMatch(sw, /response\.text\s*\(/i);
+  assert.doesNotMatch(sw, /document\.documentElement|<\/body>|innerHTML/i);
+  const index = fs.readFileSync(path.join(root, "index.html"), "utf8");
+  assert.match(index, /rel="manifest"/);
+  assert.match(index, /serviceWorker\.register\("\.\/service-worker\.js"/);
+});
+
+test("l’application principale préserve provenance et historique au chargement", () => {
+  const index = fs.readFileSync(path.join(root, "index.html"), "utf8");
+  assert.match(index, /\{\.\.\.source,version:APP_VERSION/);
+  assert.match(index, /normalized\.mcContributions/);
+  assert.match(index, /ImportCore\.mergeStoredItems/);
+  assert.match(index, /ImportCore\.detachItemToManual/);
+  assert.match(index, /mcImportHistory:ImportCore\?ImportCore\.normalizeHistory/);
+});
+
+test("tous les fichiers pré-cachés existent", () => {
+  for (const file of [
+    "index.html", "import.html", "assets/clair-import-core.js", "manifest.webmanifest",
+    "assets/icon.svg", "assets/icon-180.png", "assets/icon-192.png", "assets/icon-512.png"
+  ]) {
+    assert.equal(fs.existsSync(path.join(root, file)), true, `${file} absent`);
+  }
+});
+
+
+test("deux imports de câpres recalculent le besoin exact avant le conditionnement", () => {
+  const firstEnvelope = validated(contract({
+    importId: "capres-1",
+    sourceKey: "recipe:capres-1",
+    items: [{
+      productKey: "capre",
+      displayName: "Câpres",
+      exactQuantity: 15,
+      exactUnit: "g",
+      purchaseLabel: "1 petit bocal de câpres",
+      aisle: "Épicerie",
+      sources: []
+    }]
+  }));
+  const secondEnvelope = validated(contract({
+    importId: "capres-2",
+    sourceKey: "recipe:capres-2",
+    items: [{
+      productKey: "capre",
+      displayName: "Câpres",
+      exactQuantity: 20,
+      exactUnit: "g",
+      purchaseLabel: "1 petit bocal de câpres",
+      aisle: "Épicerie",
+      sources: []
+    }]
+  }));
+  const first = Core.applyImport({ version: 1009, items: [], products: [] }, firstEnvelope, {
+    mode: "add", now: 1000, uid: deterministicUid()
+  }).state;
+  const second = Core.applyImport(first, secondEnvelope, {
+    mode: "add", now: 2000, uid: deterministicUid()
+  }).state;
+  assert.equal(second.items.length, 1);
+  assert.equal(second.items[0].quantity, "1 petit bocal");
+  assert.equal(second.items[0].name, "Câpres");
+});
+
+test("ligatures, rayons et singuliers/pluriels sont normalisés", () => {
+  assert.equal(Core.canonicalProductKey("", "œufs"), "oeuf");
+  assert.equal(Core.classifyProduct("œufs"), "Crèmerie");
+  assert.equal(Core.classifyProduct("bœuf"), "Boucherie");
+  assert.equal(Core.classifyProduct("bavette de bœuf"), "Boucherie");
+  assert.equal(Core.classifyProduct("côte de bœuf"), "Boucherie");
+  assert.equal(Core.classifyProduct("1 boîte de tomates pelées"), "Conserves");
+  assert.equal(Core.canonicalProductKey("", "filets de poulet"), Core.canonicalProductKey("", "filet de poulet"));
+  assert.equal(Core.canonicalProductKey("", "pavés de saumon"), Core.canonicalProductKey("", "pavé de saumon"));
+  assert.equal(Core.canonicalProductKey("", "boîtes de tomates"), Core.canonicalProductKey("", "boîte de tomates"));
+  assert.equal(Core.canonicalProductKey("", "paquets de pâtes"), Core.canonicalProductKey("", "paquet de pâtes"));
+  assert.equal(Core.canonicalProductKey("", "tomates cerises"), "tomate-cerise");
+});
+
+test("l'aperçu détaillé expose chaque article et son statut sans modifier l'état", () => {
+  const state = {
+    version: 1009,
+    items: [{ id: "manual-potato", name: "Pommes de terre", quantity: "200 g", aisle: "Fruits et légumes", checked: false, createdAt: 1 }],
+    products: []
+  };
+  const before = JSON.stringify(state);
+  const envelope = validated(contract({
+    items: [
+      {
+        productKey: "pomme-de-terre",
+        displayName: "Pommes de terre",
+        exactQuantity: 300,
+        exactUnit: "g",
+        purchaseLabel: "300 g de pommes de terre",
+        aisle: "Fruits et légumes",
+        sources: []
+      },
+      {
+        productKey: "sel",
+        displayName: "Sel",
+        exactQuantity: null,
+        exactUnit: "",
+        purchaseLabel: "Sel",
+        aisle: "Épicerie",
+        isReserve: true,
+        selected: false,
+        sources: []
+      }
+    ]
+  }));
+  const preview = Core.previewImport(state, envelope, []);
+  assert.equal(preview.details.length, 2);
+  assert.equal(preview.details[0].status, "compatible");
+  assert.equal(preview.details[1].status, "reserve");
+  assert.deepEqual(preview.details[0].existingLabels, ["200 g Pommes de terre"]);
+  assert.equal(JSON.stringify(state), before);
+});
+
+test("Remplacer efface l'historique devenu obsolète avant d'enregistrer le nouvel import", () => {
+  const oldEnvelope = validated(contract({
+    importId: "old-history",
+    sourceKey: "recipe:old-history",
+    items: [{ productKey: "saumon", displayName: "Saumon", exactQuantity: 300, exactUnit: "g", purchaseLabel: "300 g de saumon", aisle: "Poissonnerie", sources: [] }]
+  }));
+  const withOld = Core.applyImport({ version: 1009, items: [], products: [] }, oldEnvelope, {
+    mode: "add", now: 1000, uid: deterministicUid()
+  }).state;
+  const newEnvelope = validated(contract({
+    importId: "new-history",
+    sourceKey: "recipe:new-history",
+    items: [{ productKey: "carotte", displayName: "Carottes", exactQuantity: 2, exactUnit: "unité", purchaseLabel: "2 carottes", aisle: "Fruits et légumes", sources: [] }]
+  }));
+  const replaced = Core.applyImport(withOld, newEnvelope, {
+    mode: "replace", now: 2000, uid: deterministicUid()
+  }).state;
+  assert.equal(replaced.mcImportHistory.length, 1);
+  assert.equal(replaced.mcImportHistory[0].importId, "new-history");
+  assert.equal(Core.detectDuplicate(oldEnvelope, replaced.mcImportHistory), null);
+});
+
+test("l'écran de confirmation affiche la liste détaillée reçue", () => {
+  const html = fs.readFileSync(path.join(root, "import.html"), "utf8");
+  assert.match(html, /id="received-items"/);
+  assert.match(html, /function renderReceivedItems\(\)/);
+  assert.match(html, /Besoin exact/);
+  assert.match(html, /Déjà dans la liste/);
+});
+
+test("les noms manuels avec conditionnement rejoignent le même produit structuré", () => {
+  const fixtures = [
+    ["filet de poulet", "poulet"],
+    ["filets de poulet", "poulet"],
+    ["pavé de saumon", "saumon"],
+    ["boîte de tomates pelées", "tomate"],
+    ["paquet de pâtes", "pates"],
+    ["branche de céleri", "celeri"],
+    ["bocal de câpres", "capre"],
+    ["barquette de tomates cerises", "tomate-cerise"]
+  ];
+  fixtures.forEach(([manual, expected]) => {
+    assert.equal(Core.canonicalProductKey("", manual), expected, manual);
+  });
+  assert.equal(Core.canonicalProductKey("", "filet mignon"), "filet-mignon");
+});
+
+test("un article manuel nommé avec son conditionnement fusionne avec l’import structuré", () => {
+  const initial = {
+    version: 1009,
+    items: [{ id: "manual-filet", name: "Filet de poulet", quantity: "1", aisle: "Boucherie", checked: false, createdAt: 1 }],
+    products: []
+  };
+  const incoming = validated(contract({
+    importId: "filet-structured",
+    sourceKey: "recipe:filet:2",
+    items: [{
+      productKey: "poulet", displayName: "Poulet", exactQuantity: 2, exactUnit: "filet",
+      purchaseLabel: "2 filets de poulet", aisle: "Boucherie", sources: []
+    }]
+  }));
+  const result = Core.applyImport(initial, incoming, { mode: "add", now: 1000, uid: deterministicUid() });
+  assert.equal(result.state.items.length, 1);
+  assert.equal(result.state.items[0].name, "Poulet");
+  assert.equal(result.state.items[0].quantity, "3 filets");
+});
+
+test("la page d’import utilise le secours du lien si le stockage temporaire manque", () => {
+  const importHtml = fs.readFileSync(path.join(root, "import.html"), "utf8");
+  assert.match(importHtml, /try\s*\{[\s\S]{0,180}findTransferByToken[\s\S]{0,320}hasFallback/);
+  assert.match(importHtml, /hash\.startsWith\("#mcjson="\)/);
+  assert.match(importHtml, /copie de secours incluse dans le lien/);
+});
+
+process.on("exit", () => {
+  if (!process.exitCode) process.stdout.write(`\n${passed} tests réussis.\n`);
+});
