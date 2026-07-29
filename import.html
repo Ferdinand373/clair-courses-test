@@ -1,4 +1,4 @@
-<!doctype html>
+mo<!doctype html>
 <html lang="fr">
 <head>
   <meta charset="utf-8">
@@ -1688,7 +1688,7 @@
           result.summary.incompatible ? `${result.summary.incompatible} gardé${result.summary.incompatible > 1 ? "s" : ""} séparé${result.summary.incompatible > 1 ? "s" : ""}` : "",
           result.summary.removedItems ? `${result.summary.removedItems} ancien${result.summary.removedItems > 1 ? "s" : ""} import${result.summary.removedItems > 1 ? "s" : ""} remplacé${result.summary.removedItems > 1 ? "s" : ""}` : "",
           result.summary.manualPreserved ? `${result.summary.manualPreserved} article${result.summary.manualPreserved > 1 ? "s manuels préservés" : " manuel préservé"}` : "",
-          result.summary.ignoredReserve ? `${result.summary.ignoredReserve} réserve${result.summary.ignoredReserve > 1 ? "s" : ""} non envoyée${result.summary.ignoredReserve > 1 ? "s" : ""}` : ""
+          result.summary.ignoredReserve ? `${result.summary.ignoredReserve} réserve${result.summary.ignoredReserve > 1 ? "s" : ""} ignoré car déjà à la maison${result.summary.ignoredReserve > 1 ? "s" : ""}` : ""
         ].filter(Boolean);
         showResult(
           "Liste prête",
