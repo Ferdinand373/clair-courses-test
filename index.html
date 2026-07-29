@@ -1,542 +1,1672 @@
-"use strict";
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#f6f4ed">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Clair Courses">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="format-detection" content="telephone=no">
+  <meta name="description" content="Une liste de courses claire, rapide et privée.">
+  <title>Clair Courses — TEST V2.1.6</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%232f6b4f'/%3E%3Cpath d='M18 18h28v32H18z' fill='%23fffefa'/%3E%3Cpath d='M25 14h14v8H25z' rx='3' fill='%23dceadf'/%3E%3Cpath d='m24 31 4 4 7-8M24 42l4 4 9-11' fill='none' stroke='%232f6b4f' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" type="image/svg+xml">
+  <style>
+    :root{
+      color-scheme:light;
+      --bg:#f6f4ed;--surface:#fffefa;--soft:#eeeee5;--text:#203128;--muted:#66736b;
+      --line:#d9ded7;--accent:#2f6b4f;--accent2:#24543f;--accentSoft:#dceadf;
+      --danger:#a33d36;--shadow:0 12px 30px rgba(36,61,48,.08);--radius:20px;--touch:50px;
+    }
+    *{box-sizing:border-box}[hidden]{display:none!important}
+    html{min-width:320px;min-height:100%;background:var(--bg);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:16px;-webkit-text-size-adjust:100%}
+    body{min-height:100vh;margin:0;color:var(--text);background:radial-gradient(circle at 100% 0,rgba(90,135,104,.12),transparent 24rem),var(--bg)}
+    button,input,select,textarea{font:inherit}button,summary,input[type=checkbox]{-webkit-tap-highlight-color:transparent}button{cursor:pointer}button:disabled{cursor:default;opacity:.48}
+    .app{width:min(620px,100%);min-height:100vh;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) calc(108px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+    h1,h2,h3,p{margin-top:0}.brand-row{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}.brand{min-width:0}
+    h1{margin-bottom:2px;font-size:clamp(1.9rem,9vw,2.5rem);line-height:1.05;letter-spacing:-.035em}.tagline{margin-bottom:0;color:var(--muted);font-size:.98rem}
+    .version-pill{flex:0 0 auto;padding:7px 10px;border:1px solid #c8d7cc;border-radius:999px;color:var(--accent2);background:rgba(255,254,250,.82);font-size:.76rem;font-weight:900}
+    .status-card{display:grid;gap:8px;margin:18px 0 12px;padding:17px;border:1px solid rgba(72,91,79,.12);border-radius:var(--radius);background:rgba(255,254,250,.94);box-shadow:var(--shadow)}
+    .status-top{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:14px}.counter-block{display:grid;min-width:78px;place-items:center;padding:9px 12px;border-radius:16px;color:var(--accent2);background:var(--accentSoft)}.progress-badge{font-size:2.15rem;font-weight:950;line-height:1;letter-spacing:-.04em}.counter-label{margin-top:3px;font-size:.68rem;font-weight:900;text-transform:uppercase;letter-spacing:.045em}.status-main{margin:0;font-size:1.22rem;font-weight:900;letter-spacing:-.015em}.status-sub{margin:3px 0 0;color:var(--muted);font-size:.92rem;line-height:1.35}.status-progress{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px 12px}.progress-label{color:var(--muted);font-size:.78rem;font-weight:850}.progress-percent{color:var(--accent2);font-size:.88rem;font-weight:950}.progress-track{grid-column:1/-1;height:11px;overflow:hidden;border-radius:999px;background:#dfe5df}.progress-fill{display:block;width:0;height:100%;border-radius:inherit;background:var(--accent);transition:width 180ms ease}
+    .primary-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:12px}.primary-action{min-height:58px;padding:8px 10px;border:0;border-radius:15px;color:#fff;background:var(--accent);font-weight:900;line-height:1.15}.primary-action.alt{border:1px solid var(--line);color:var(--text);background:var(--surface)}.primary-action span{display:block;margin-bottom:2px;font-size:1.22rem}
+    .course-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-bottom:16px}.control-button{min-height:50px;padding:7px 9px;border:1px solid var(--line);border-radius:14px;color:var(--text);background:var(--surface);font-size:.86rem;font-weight:900;line-height:1.15;box-shadow:0 4px 14px rgba(36,61,48,.045)}.control-button[aria-pressed=true]{border-color:#a8c6b0;color:var(--accent2);background:var(--accentSoft)}
+    .list-heading{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:4px 0 10px}.list-heading h2{margin-bottom:0;font-size:1.26rem}.list-count{color:var(--muted);font-size:.88rem;font-weight:850}
+    .empty-state{padding:30px 20px;border:1px dashed #c8d0c9;border-radius:var(--radius);color:var(--muted);background:rgba(255,254,250,.58);text-align:center}.empty-state strong{display:block;margin-bottom:5px;color:var(--text);font-size:1.08rem}
+    .aisles{display:grid;gap:11px}.aisle{overflow:hidden;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);box-shadow:0 5px 16px rgba(36,61,48,.045)}.aisle-summary{display:grid;min-height:62px;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;padding:8px 10px 8px 13px;cursor:pointer}.aisle-chevron{color:var(--muted);font-size:.95rem;transition:transform 150ms ease}.aisle[open] .aisle-chevron{transform:rotate(90deg)}.aisle-name{display:block;margin-bottom:2px;font-weight:900}.aisle-count{display:block;color:var(--muted);font-size:.82rem}.check-all{min-height:42px;padding:0 10px;border:1px solid var(--line);border-radius:999px;color:var(--accent2);background:var(--surface);font-size:.76rem;font-weight:900}
+    .items{border-top:1px solid var(--line)}.item{display:grid;min-height:66px;grid-template-columns:48px minmax(0,1fr) 44px 44px;align-items:center;gap:3px;padding:5px 7px 5px 10px;border-bottom:1px solid rgba(217,222,215,.75)}.item:last-child{border-bottom:0}.item-check{width:44px;height:44px;margin:0;border:2px solid #8b998f;border-radius:10px;appearance:none;-webkit-appearance:none;background:#fff;cursor:pointer}.item-check:checked{border-color:var(--accent);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m6 12 4 4 8-9' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/22px no-repeat,var(--accent)}.item-label{min-width:0;padding:8px 4px;overflow-wrap:anywhere;line-height:1.25}.quantity{margin-right:.35em;font-weight:900}
+    details.panel{margin-top:16px;border:1px solid var(--line);border-radius:16px;background:rgba(255,254,250,.78);overflow:hidden}summary{list-style:none}summary::-webkit-details-marker{display:none}details.panel>summary{display:flex;min-height:58px;align-items:center;justify-content:space-between;gap:10px;padding:0 14px;cursor:pointer;font-weight:900}details.panel>summary:after{content:"⌄";color:var(--muted);font-size:1.25rem;transition:transform 150ms ease}details.panel[open]>summary:after{transform:rotate(180deg)}
+    .panel-content{display:grid;gap:12px;padding:0 12px 14px}.panel-copy{margin:0;color:var(--muted);font-size:.88rem;line-height:1.42}.product-search{width:100%;min-height:46px;padding:0 12px;border:1px solid #cbd3cc;border-radius:12px;color:var(--text);background:#fff;font-size:16px}
+    .products-list{display:grid;gap:8px}.product-row{display:grid;grid-template-columns:minmax(0,1fr) 44px 44px;gap:5px;align-items:center}.product-add{position:relative;min-height:56px;padding:7px 12px 7px 56px;border:1px solid var(--line);border-radius:13px;color:var(--text);background:#fff;text-align:left}.product-add:before{content:"+";position:absolute;left:12px;top:50%;display:grid;width:32px;height:32px;place-items:center;transform:translateY(-50%);border-radius:999px;color:#fff;background:var(--accent);font-size:1.35rem;font-weight:950;line-height:1}.product-add strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.product-add small{display:block;margin-top:3px;color:var(--muted);font-size:.78rem}.product-add.is-present{border-color:#b7cfbe;color:var(--accent2);background:var(--accentSoft)}.product-add.is-present:before{content:"✓";background:var(--accent2);font-size:1.05rem}
+    .icon-button{display:inline-grid;width:44px;height:44px;place-items:center;padding:0;border:1px solid transparent;border-radius:999px;color:var(--muted);background:transparent;font-size:1.05rem}.icon-button.edit{border-color:var(--line);background:var(--surface)}.icon-button.delete{color:var(--danger)}
+    .empty-products{padding:18px;border:1px dashed #c8d0c9;border-radius:14px;color:var(--muted);text-align:center}.add-product-button{min-height:48px;border:0;border-radius:13px;color:#fff;background:var(--accent);font-weight:900}
+    .tools-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.secondary-button,.primary-button{min-height:48px;padding:0 14px;border-radius:13px;font-weight:900}.secondary-button{border:1px solid var(--line);color:var(--text);background:var(--surface)}.primary-button{border:0;color:#fff;background:var(--accent)}.version-line{margin:4px 0 0;color:var(--muted);font-size:.82rem;text-align:center}
+    .action-bar{position:fixed;right:0;bottom:0;left:0;z-index:8;padding:8px max(8px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));border-top:1px solid rgba(194,203,196,.86);background:rgba(250,249,244,.94);backdrop-filter:blur(16px)}.action-bar-inner{display:grid;width:min(620px,100%);margin:0 auto;grid-template-columns:repeat(4,1fr);gap:4px}.action{display:grid;min-width:0;min-height:60px;place-items:center;align-content:center;gap:2px;padding:4px 2px;border:0;border-radius:12px;color:var(--text);background:transparent;font-size:.72rem;font-weight:900;line-height:1.05}.action-icon{font-size:1.25rem;line-height:1}.action.has-items{color:#fff;background:var(--accent)}
+    dialog{width:min(520px,calc(100% - 24px));max-height:calc(100dvh - 24px);margin:auto;padding:0;overflow:auto;border:0;border-radius:22px;color:var(--text);background:var(--surface);box-shadow:0 24px 70px rgba(26,44,34,.26)}dialog::backdrop{background:rgba(22,38,29,.42);backdrop-filter:blur(2px)}.dialog-card{display:grid;gap:16px;padding:20px}.dialog-header{display:flex;align-items:center;justify-content:space-between;gap:12px}.dialog-header h2{margin-bottom:0;font-size:1.3rem}.close-button{display:inline-grid;width:44px;height:44px;place-items:center;padding:0;border:1px solid var(--line);border-radius:999px;color:var(--text);background:var(--soft);font-size:1.45rem}.form-grid{display:grid;gap:14px}label{font-weight:850}.label-hint{display:block;margin-top:3px;color:var(--muted);font-size:.82rem;font-weight:500}.field{width:100%;min-height:var(--touch);margin-top:7px;padding:0 12px;border:1px solid #cbd3cc;border-radius:12px;color:var(--text);background:#fff;font-size:16px}textarea.field{min-height:230px;padding-top:12px;padding-bottom:12px;resize:vertical;line-height:1.42}.save-product-choice{display:flex;min-height:48px;align-items:center;gap:10px}.save-product-choice input{width:23px;height:23px;margin:0;accent-color:var(--accent)}.dialog-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}.dialog-actions .full{grid-column:1/-1}.import-mode{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:4px;border:0;border-radius:14px;background:var(--soft)}.mode-option{position:relative}.mode-option input{position:absolute;opacity:0}.mode-option span{display:grid;min-height:48px;place-items:center;padding:6px 10px;border:1px solid transparent;border-radius:11px;color:var(--muted);text-align:center;font-size:.84rem;font-weight:900}.mode-option input:checked+span{border-color:#c9d3cb;color:var(--accent2);background:#fff}.choice-copy{margin:-4px 0 0;color:var(--muted);font-size:.9rem;line-height:1.4}.choice-list{display:grid;gap:9px}.choice-button{min-height:54px;padding:10px 14px;border:1px solid var(--line);border-radius:14px;color:var(--text);background:#fff;text-align:left;font-weight:900}.choice-button small{display:block;margin-top:3px;color:var(--muted);font-size:.78rem;font-weight:600}.choice-button:first-child{border-color:#b8cfbf;background:var(--accentSoft);color:var(--accent2)}
+    .toast{position:fixed;right:14px;bottom:calc(84px + env(safe-area-inset-bottom));left:14px;z-index:20;display:flex;width:fit-content;max-width:min(520px,calc(100% - 28px));align-items:center;justify-content:center;gap:12px;margin:0 auto;padding:9px 10px 9px 15px;border-radius:999px;color:#fff;background:#263d30;box-shadow:0 10px 30px rgba(21,38,27,.22);font-size:.9rem;font-weight:800;text-align:center;transform:translateY(12px);opacity:0;pointer-events:none;transition:opacity 160ms ease,transform 160ms ease}.toast.is-visible{transform:translateY(0);opacity:1}.toast.has-action{pointer-events:auto}.toast-action{min-height:38px;padding:0 13px;border:0;border-radius:999px;color:#263d30;background:#fff;font-weight:900}
+    .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}:focus-visible{outline:3px solid rgba(47,107,79,.34);outline-offset:2px}
+    body.course-mode .products-panel,body.course-mode .tools-panel,body.course-mode .list-heading,body.course-mode .action-bar,body.course-mode .primary-actions,body.course-mode .status-sub{display:none!important}body.course-mode .app{padding-bottom:calc(26px + env(safe-area-inset-bottom))}body.course-mode .status-card{position:sticky;top:calc(8px + env(safe-area-inset-top));z-index:7;margin-top:12px}body.course-mode .course-controls{position:sticky;top:calc(158px + env(safe-area-inset-top));z-index:7;padding:7px;border:1px solid rgba(194,203,196,.86);border-radius:16px;background:rgba(250,249,244,.95);backdrop-filter:blur(16px);box-shadow:0 7px 20px rgba(36,61,48,.08)}body.course-mode .item{min-height:78px;grid-template-columns:58px minmax(0,1fr);gap:6px;padding:8px 12px}body.course-mode .item .icon-button{display:none}body.course-mode .item-check{width:52px;height:52px;border-width:3px;border-radius:12px}body.course-mode .item-label{padding:10px 4px;font-size:1.16rem;font-weight:750;line-height:1.3}body.course-mode .aisle-summary{min-height:70px}
+    @media(max-width:370px){.app{padding-right:10px;padding-left:10px}.primary-actions{gap:7px}.product-row{grid-template-columns:minmax(0,1fr) 42px 42px}.tools-actions{grid-template-columns:1fr}.action-bar-inner{gap:1px}.action{font-size:.68rem}}
+    @media(prefers-reduced-motion:reduce){*,*:before,*:after{transition-duration:.01ms!important;animation-duration:.01ms!important}}
+  </style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand-row">
+      <div class="brand"><h1>Clair Courses TEST</h1><p class="tagline">Essai séparé de la version stable</p></div>
+      <span class="version-pill">V10.9</span>
+    </div>
 
-const assert = require("node:assert/strict");
-const fs = require("node:fs");
-const path = require("node:path");
-const Core = require("../assets/clair-import-core.js");
+    <section class="status-card" aria-label="Progression des courses" aria-live="polite">
+      <div class="status-top">
+        <div class="counter-block"><span class="progress-badge" id="progress-badge">0</span><span class="counter-label" id="counter-label">article</span></div>
+        <div><p class="status-main" id="status-main">Votre liste est vide</p><p class="status-sub" id="status-sub">Ajoutez un article ou collez la liste préparée avec Chat.</p></div>
+      </div>
+      <div class="status-progress">
+        <span class="progress-label">Progression</span><strong class="progress-percent" id="progress-percent">0 %</strong>
+        <div class="progress-track" id="progress-track" role="progressbar" aria-label="Progression des courses" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span class="progress-fill" id="progress-fill"></span></div>
+      </div>
+    </section>
 
-const root = path.resolve(__dirname, "..");
-let passed = 0;
+    <section class="primary-actions" aria-label="Actions rapides">
+      <button class="primary-action" id="quick-add" type="button"><span>＋</span>Ajouter un article</button>
+      <button class="primary-action alt" id="quick-chat" type="button"><span>✨</span>Coller depuis Chat</button>
+    </section>
 
-function test(name, fn) {
-  try {
-    fn();
-    passed += 1;
-    process.stdout.write(`✓ ${name}\n`);
-  } catch (error) {
-    process.stderr.write(`✗ ${name}\n${error.stack}\n`);
-    process.exitCode = 1;
-  }
-}
+    <section class="course-controls" aria-label="Confort pendant les courses">
+      <button class="control-button" id="course-mode-button" type="button" aria-pressed="false">🛒 Mode Courses</button>
+      <button class="control-button" id="wake-lock-button" type="button" aria-pressed="false">☀️ Garder l’écran allumé</button>
+    </section>
+  </header>
 
-function contract(overrides = {}) {
-  return {
-    schemaVersion: 1,
-    importId: "import-001",
-    sourceType: "recipe",
-    sourceKey: "recipe:magret:3",
-    sourceLabel: "Magret pour 3 personnes",
-    sentAt: "2026-07-29T08:00:00.000Z",
-    items: [
-      {
-        productKey: "pomme-de-terre",
-        displayName: "Pommes de terre",
-        exactQuantity: 400,
-        exactUnit: "g",
-        purchaseLabel: "400 g",
-        aisle: "Fruits et légumes",
-        sources: [{ recipeId: "r1", recipeTitle: "Magret", rawText: "400 g de pommes de terre" }]
-      }
-    ],
-    ...overrides
-  };
-}
+  <main>
+    <section aria-labelledby="list-title">
+      <div class="list-heading"><h2 id="list-title">Ma liste</h2><span class="list-count" id="list-count">0 restant</span></div>
+      <div class="empty-state" id="empty-state"><strong>La liste est prête.</strong>Ajoutez un article, collez la liste préparée avec Chat ou ouvrez Mes produits.</div>
+      <div class="aisles" id="aisles-root"></div>
+    </section>
 
-function validated(raw) {
-  const result = Core.validateContract(raw);
-  assert.equal(result.valid, true, result.errors.join(" "));
-  return result.envelope;
-}
+    <details class="panel products-panel" id="products-panel">
+      <summary><span>Ajouter depuis mes produits <small id="products-count"></small></span><span class="sr-only">Afficher ou masquer</span></summary>
+      <div class="panel-content">
+        <p class="panel-copy">Les produits les plus souvent choisis apparaissent en premier. Touchez un produit pour l’ajouter.</p>
+        <input class="product-search" id="product-search" type="search" placeholder="Rechercher un produit" autocomplete="off" aria-label="Rechercher dans Mes produits">
+        <div class="products-list" id="products-list"></div>
+        <div class="empty-products" id="empty-products" hidden>Aucun produit enregistré.</div>
+        <button class="add-product-button" id="add-product-button" type="button">＋ Ajouter un produit</button>
+      </div>
+    </details>
 
-function deterministicUid() {
-  let count = 0;
-  return () => `item-test-${++count}`;
-}
+    <details class="panel tools-panel" id="tools-panel">
+      <summary><span>Aide et sauvegarde</span><span class="sr-only">Afficher ou masquer</span></summary>
+      <div class="panel-content">
+        <p class="panel-copy">Votre liste et vos produits restent enregistrés sur cet appareil.</p>
+        <div class="tools-actions">
+          <button class="secondary-button" id="share-button" type="button">Partager la liste</button>
+          <button class="secondary-button" id="new-list-button" type="button">Vider toute la liste</button>
+          <button class="secondary-button" id="export-button" type="button">Exporter mes données</button>
+          <button class="secondary-button" id="import-data-button" type="button">Importer mes données</button>
+          <button class="secondary-button" id="restore-button" type="button">Restaurer la liste précédente</button>
+        </div>
+        <p class="version-line">Clair Courses — VERSION DE TEST V2.1.6</p>
+        <input class="sr-only" id="import-data-file" type="file" accept="application/json,.json">
+      </div>
+    </details>
+  </main>
+</div>
 
-test("contrat structuré V1 validé et unités culinaires normalisées", () => {
-  const envelope = validated(contract({
-    items: [
-      {
-        productKey: "huile-olive",
-        displayName: "Huile d’olive",
-        exactQuantity: 2,
-        exactUnit: "cuillères à soupe",
-        purchaseLabel: "2 c. à s.",
-        aisle: "Épicerie",
-        sources: []
-      }
-    ]
-  }));
-  assert.equal(envelope.items[0].exactUnit, "c. à s.");
-  assert.equal(Core.normalizeUnit("cuillère à café"), "c. à c.");
-});
+<nav class="action-bar" aria-label="Actions principales"><div class="action-bar-inner">
+  <button class="action" id="bar-list" type="button"><span class="action-icon">📋</span><span id="bar-list-label">Liste</span></button>
+  <button class="action" id="bar-products" type="button"><span class="action-icon">⭐</span><span>Mes produits</span></button>
+  <button class="action" id="bar-chat" type="button"><span class="action-icon">✨</span><span>Chat</span></button>
+  <button class="action" id="bar-share" type="button"><span class="action-icon">📤</span><span>Partager</span></button>
+</div></nav>
 
-test("prévisualisation pure : aucune mutation avant choix", () => {
-  const state = {
-    version: 1009,
-    items: [{ id: "manual-1", name: "Papier toilette", quantity: "1 paquet", aisle: "Hygiène", checked: false, createdAt: 1 }],
-    products: [],
-    customSetting: { preserved: true }
-  };
-  const before = JSON.stringify(state);
-  const preview = Core.previewImport(state, validated(contract()), []);
-  assert.equal(preview.receivedCount, 1);
-  assert.equal(preview.newCount, 1);
-  assert.equal(JSON.stringify(state), before);
-});
+<dialog id="item-dialog">
+  <form class="dialog-card" id="item-form">
+    <div class="dialog-header"><h2 id="item-dialog-title">Ajouter un article</h2><button class="close-button" id="item-close" type="button" aria-label="Fermer">×</button></div>
+    <div class="form-grid">
+      <label>Article<input class="field" id="item-name" type="text" maxlength="140" autocomplete="off" required></label>
+      <label>Quantité (facultative)<span class="label-hint">Ex. 3, 500 g ou 1 paquet.</span><input class="field" id="item-quantity" type="text" maxlength="80" autocomplete="off"></label>
+      <label>Rayon<select class="field" id="item-aisle"></select></label>
+      <label class="save-product-choice"><input id="item-save-product" type="checkbox">Garder aussi dans Mes produits</label>
+    </div>
+    <div class="dialog-actions"><button class="secondary-button" id="item-cancel" type="button">Annuler</button><button class="primary-button" type="submit">Enregistrer</button></div>
+  </form>
+</dialog>
 
-test("une recette seule est ajoutée avec sa provenance", () => {
-  const result = Core.applyImport(
-    { version: 1009, items: [], products: [] },
-    validated(contract()),
-    { mode: "add", now: 1000, uid: deterministicUid() }
-  );
-  assert.equal(result.state.items.length, 1);
-  assert.equal(result.state.items[0].quantity, "400 g");
-  assert.equal(result.state.items[0].mcContributions[0].origin, "mon-carnet");
-  assert.equal(result.state.mcImportHistory.length, 1);
-});
+<dialog id="product-dialog">
+  <form class="dialog-card" id="product-form">
+    <div class="dialog-header"><h2 id="product-dialog-title">Ajouter un produit</h2><button class="close-button" id="product-close" type="button" aria-label="Fermer">×</button></div>
+    <div class="form-grid">
+      <label>Produit<input class="field" id="product-name" type="text" maxlength="140" autocomplete="off" required></label>
+      <label>Conditionnement(s)<span class="label-hint">Un choix, ou plusieurs séparés par |. Exemple : à l’unité | filet de 4/5.</span><input class="field" id="product-quantity" type="text" maxlength="80" autocomplete="off"></label>
+      <label>Rayon<select class="field" id="product-aisle"></select></label>
+    </div>
+    <div class="dialog-actions"><button class="secondary-button" id="product-cancel" type="button">Annuler</button><button class="primary-button" type="submit">Enregistrer</button></div>
+  </form>
+</dialog>
 
-test("plusieurs recettes successives fusionnent seulement les poids compatibles", () => {
-  const first = Core.applyImport(
-    { version: 1009, items: [], products: [] },
-    validated(contract()),
-    { mode: "add", now: 1000, uid: deterministicUid() }
-  ).state;
-  const secondEnvelope = validated(contract({
-    importId: "import-002",
-    sourceKey: "recipe:gratin:2",
-    sourceLabel: "Gratin",
-    items: [{
-      productKey: "pomme-de-terre",
-      displayName: "Pommes de terre",
-      exactQuantity: 600,
-      exactUnit: "g",
-      purchaseLabel: "600 g",
-      aisle: "Fruits et légumes",
-      sources: []
-    }]
-  }));
-  const result = Core.applyImport(first, secondEnvelope, { mode: "add", now: 2000, uid: deterministicUid() });
-  assert.equal(result.state.items.length, 1);
-  assert.equal(result.state.items[0].quantity, "1 kg");
-  assert.equal(result.state.items[0].mcContributions.length, 2);
-});
+<dialog id="chat-dialog">
+  <div class="dialog-card">
+    <div class="dialog-header"><h2>Coller la liste préparée par Chat</h2><button class="close-button" id="chat-close" type="button" aria-label="Fermer">×</button></div>
+    <form class="form-grid" id="chat-form">
+      <fieldset class="import-mode"><legend class="sr-only">Mode d’import</legend>
+        <label class="mode-option"><input type="radio" name="chat-mode" value="add" checked><span>Ajouter à ma liste</span></label>
+        <label class="mode-option"><input type="radio" name="chat-mode" value="replace"><span>Remplacer ma liste</span></label>
+      </fieldset>
+      <label>Liste de courses<span class="label-hint">Les titres de rayons ne deviennent jamais des articles.</span><textarea class="field" id="chat-text" placeholder="Fruits et légumes&#10;- Courgettes — 3&#10;- Tomates — 4&#10;&#10;Crèmerie&#10;- Beurre — 1" required></textarea></label>
+      <button class="secondary-button" id="paste-button" type="button">Coller depuis le presse-papiers</button>
+      <div class="dialog-actions"><button class="secondary-button" id="chat-cancel" type="button">Annuler</button><button class="primary-button" type="submit">Ajouter la liste</button></div>
+    </form>
+  </div>
+</dialog>
 
-test("import répété détecté par importId ou empreinte", () => {
-  const envelope = validated(contract());
-  const first = Core.applyImport(
-    { version: 1009, items: [], products: [] },
-    envelope,
-    { mode: "add", now: 1000, uid: deterministicUid() }
-  ).state;
-  const preview = Core.previewImport(first, envelope, []);
-  assert.ok(preview.duplicate);
-  assert.throws(
-    () => Core.applyImport(first, envelope, { mode: "add", now: 2000, uid: deterministicUid() }),
-    error => error && error.code === "DUPLICATE_IMPORT"
-  );
-});
+<dialog id="choice-dialog">
+  <div class="dialog-card">
+    <div class="dialog-header"><h2 id="choice-title">Choisir le conditionnement</h2><button class="close-button" id="choice-close" type="button" aria-label="Fermer">×</button></div>
+    <p class="choice-copy">Touchez simplement la présentation disponible en magasin.</p>
+    <div class="choice-list" id="choice-list"></div>
+  </div>
+</dialog>
 
-test("empreinte SHA-256 fournie par Mon Carnet est conservée et détectée", () => {
-  const supplied = "sha256:0123456789abcdef";
-  const envelope = validated(contract({ contentFingerprint: supplied }));
-  assert.equal(envelope.contentFingerprint, supplied);
-  assert.match(envelope.localFingerprint, /^fnv1a:/);
-  const first = Core.applyImport(
-    { version: 1009, items: [], products: [] },
-    envelope,
-    { mode: "add", now: 1000, uid: deterministicUid() }
-  ).state;
-  const replay = validated(contract({
-    importId: "import-replay",
-    contentFingerprint: supplied,
-    sentAt: "2026-07-29T11:00:00.000Z"
-  }));
-  assert.ok(Core.previewImport(first, replay, []).duplicate);
-});
+<div class="toast" id="toast" role="status" aria-live="polite"><span id="toast-message"></span><button class="toast-action" id="toast-action" type="button" hidden>Annuler</button></div>
 
-test("l’empreinte est indépendante de l’ordre des articles", () => {
-  const items = [
-    { productKey: "oeuf", displayName: "Œufs", exactQuantity: 2, exactUnit: "unité", purchaseLabel: "2", aisle: "Crèmerie", sources: [] },
-    { productKey: "citron-jaune", displayName: "Citron jaune", exactQuantity: 1, exactUnit: "unité", purchaseLabel: "1", aisle: "Fruits et légumes", sources: [] }
+<script>
+(function (root, factory) {
+  "use strict";
+  const api = factory();
+  if (typeof module === "object" && module.exports) module.exports = api;
+  if (root) root.ClairImportCore = api;
+})(typeof globalThis !== "undefined" ? globalThis : this, function () {
+  "use strict";
+
+  const CONTRACT_SCHEMA_VERSION = 1;
+  const IMPORT_ORIGIN = "mon-carnet";
+  const MAX_ITEMS = 500;
+  const MAX_HISTORY = 100;
+
+  const AISLES = [
+    "Eau", "Épicerie", "Fruits et légumes", "Boucherie", "Charcuterie",
+    "Poissonnerie", "Boulangerie", "Conserves", "Crèmerie", "Surgelés",
+    "Boissons", "Hygiène", "Maison", "Divers"
   ];
-  const first = validated(contract({ items }));
-  const second = validated(contract({ importId: "autre-id", sentAt: "2026-07-29T10:00:00.000Z", items: [...items].reverse() }));
-  assert.equal(first.contentFingerprint, second.contentFingerprint);
-});
 
-test("Remplacer supprime seulement les contributions Mon Carnet et protège le manuel", () => {
-  const oldEnvelope = validated(contract({
-    importId: "old",
-    sourceKey: "recipe:old",
-    sourceLabel: "Ancienne recette",
-    items: [{ productKey: "saumon", displayName: "Saumon", exactQuantity: 300, exactUnit: "g", purchaseLabel: "300 g", aisle: "Poissonnerie", sources: [] }]
-  }));
-  const manualState = {
-    version: 1009,
-    items: [
-      { id: "manual-paper", name: "Papier toilette", quantity: "1 paquet", aisle: "Hygiène", checked: false, createdAt: 1 },
-      { id: "unknown", name: "Produit inconnu", quantity: "", aisle: "Divers", checked: false, createdAt: 2, legacyFlag: "préserver" }
+  const PRODUCT_ALIASES = {
+    "ail": "ail",
+    "capre": "capre",
+    "capres": "capre",
+    "courgette": "courgette",
+    "courgettes": "courgette",
+    "oeuf": "oeuf",
+    "oeufs": "oeuf",
+    "patate": "pomme-de-terre",
+    "patates": "pomme-de-terre",
+    "pdt": "pomme-de-terre",
+    "pomme-de-terre": "pomme-de-terre",
+    "pommes-de-terre": "pomme-de-terre",
+    "radis": "radis",
+    "tomate": "tomate",
+    "tomates": "tomate",
+    "tomate-cerise": "tomate-cerise",
+    "tomates-cerises": "tomate-cerise"
+  };
+
+  const PREPARATION_QUALIFIERS = [
+    "a servir", "cisele", "ciselee", "ciselees", "ciseles", "coupe", "coupee",
+    "coupees", "coupes", "denoyaute", "denoyautee", "denoyautees", "denoyautes",
+    "ecrase", "ecrasee", "ecrasees", "ecrases", "egoutte", "egouttee",
+    "egouttees", "egouttes", "emince", "emincee", "emincees", "eminces",
+    "finement", "hache", "hachee", "hachees", "haches", "pele", "pelee",
+    "pelees", "peles", "pour servir", "rape", "rapee", "rapees", "rapes",
+    "rince", "rincee", "rincees", "rinces"
+  ];
+
+  const UNIT_ALIASES = {
+    "": "",
+    "g": "g",
+    "gramme": "g",
+    "grammes": "g",
+    "kg": "kg",
+    "kilogramme": "kg",
+    "kilogrammes": "kg",
+    "ml": "ml",
+    "millilitre": "ml",
+    "millilitres": "ml",
+    "cl": "cl",
+    "centilitre": "cl",
+    "centilitres": "cl",
+    "l": "l",
+    "litre": "l",
+    "litres": "l",
+    "unite": "unité",
+    "unites": "unité",
+    "piece": "unité",
+    "pieces": "unité",
+    "oeuf": "unité",
+    "oeufs": "unité",
+    "c-a-c": "c. à c.",
+    "c-a-cafe": "c. à c.",
+    "cac": "c. à c.",
+    "cuillere-a-cafe": "c. à c.",
+    "cuilleres-a-cafe": "c. à c.",
+    "cuilleree-a-cafe": "c. à c.",
+    "cuillerees-a-cafe": "c. à c.",
+    "c-a-s": "c. à s.",
+    "c-a-soupe": "c. à s.",
+    "cas": "c. à s.",
+    "cuillere-a-soupe": "c. à s.",
+    "cuilleres-a-soupe": "c. à s.",
+    "cuilleree-a-soupe": "c. à s.",
+    "cuillerees-a-soupe": "c. à s.",
+    "gousse": "gousse",
+    "gousses": "gousse",
+    "tete": "tête",
+    "tetes": "tête",
+    "bouquet": "bouquet",
+    "bouquets": "bouquet",
+    "botte": "botte",
+    "bottes": "botte",
+    "bocal": "bocal",
+    "bocaux": "bocal",
+    "petit-bocal": "petit bocal",
+    "petits-bocaux": "petit bocal",
+    "grand-bocal": "grand bocal",
+    "grands-bocaux": "grand bocal",
+    "barquette": "barquette",
+    "barquettes": "barquette",
+    "pot": "pot",
+    "pots": "pot",
+    "boite": "boîte",
+    "boites": "boîte",
+    "paquet": "paquet",
+    "paquets": "paquet",
+    "sachet": "sachet",
+    "sachets": "sachet",
+    "bouteille": "bouteille",
+    "bouteilles": "bouteille",
+    "tranche": "tranche",
+    "tranches": "tranche",
+    "branche": "branche",
+    "branches": "branche",
+    "filet": "filet",
+    "filets": "filet",
+    "pave": "pavé",
+    "paves": "pavé",
+    "epi": "épi",
+    "epis": "épi"
+  };
+
+  const UNIT_PLURALS = {
+    "unité": "unités",
+    "c. à c.": "c. à c.",
+    "c. à s.": "c. à s.",
+    "gousse": "gousses",
+    "tête": "têtes",
+    "bouquet": "bouquets",
+    "botte": "bottes",
+    "bocal": "bocaux",
+    "petit bocal": "petits bocaux",
+    "grand bocal": "grands bocaux",
+    "barquette": "barquettes",
+    "pot": "pots",
+    "boîte": "boîtes",
+    "paquet": "paquets",
+    "sachet": "sachets",
+    "bouteille": "bouteilles",
+    "tranche": "tranches",
+    "branche": "branches",
+    "filet": "filets",
+    "pavé": "pavés",
+    "épi": "épis"
+  };
+
+  const CLASSIFICATION = {
+    "Eau": ["eau", "pack d eau", "bouteille d eau"],
+    "Épicerie": [
+      "capre", "cafe", "cannelle", "chapelure", "cornichon", "farine", "huile",
+      "mayonnaise", "moutarde", "panko", "paprika", "pates", "riz", "sauce",
+      "sel", "semoule", "sucre", "vinaigre"
     ],
-    products: [],
-    customSetting: { keep: true }
+    "Fruits et légumes": [
+      "ail", "aubergine", "avocat", "basilic", "betterave", "brocoli", "carotte",
+      "celeri", "champignon", "chou", "ciboulette", "citron", "concombre",
+      "coriandre", "courgette", "echalote", "epinard", "haricot", "navet",
+      "oignon", "persil", "poireau", "poivron", "pomme de terre", "radis",
+      "salade", "thym", "tomate"
+    ],
+    "Boucherie": [
+      "agneau", "boeuf", "canard", "dinde", "filet mignon", "porc", "poulet",
+      "saucisse", "steak", "veau", "viande"
+    ],
+    "Charcuterie": ["bacon", "chorizo", "jambon", "lardon", "saucisson"],
+    "Poissonnerie": [
+      "cabillaud", "crevette", "limande", "moule", "poisson", "saumon", "sole",
+      "thon frais", "truite"
+    ],
+    "Boulangerie": ["baguette", "brioche", "pain", "pate feuilletee"],
+    "Conserves": ["conserve", "en boite", "thon au naturel"],
+    "Crèmerie": [
+      "beurre", "creme", "fromage", "lait", "mozzarella", "oeuf", "oeufs", "parmesan",
+      "yaourt", "yogourt"
+    ],
+    "Surgelés": ["surgele", "glace"],
+    "Boissons": ["jus", "limonade", "soda", "sirop"],
+    "Hygiène": ["dentifrice", "gel douche", "savon", "shampoing"],
+    "Maison": ["aluminium", "essuie tout", "lessive", "liquide vaisselle"]
   };
-  const withOld = Core.applyImport(manualState, oldEnvelope, { mode: "add", now: 1000, uid: deterministicUid() }).state;
-  const replacement = validated(contract({
-    importId: "new",
-    sourceKey: "recipe:new",
-    sourceLabel: "Nouvelle recette",
-    items: [{ productKey: "poulet", displayName: "Poulet", exactQuantity: 1, exactUnit: "unité", purchaseLabel: "1 poulet", aisle: "Boucherie", sources: [] }]
-  }));
-  const result = Core.applyImport(withOld, replacement, { mode: "replace", now: 2000, uid: deterministicUid() });
-  const names = result.state.items.map(item => item.name);
-  assert.ok(names.includes("Papier toilette"));
-  assert.ok(names.includes("Produit inconnu"));
-  assert.ok(names.includes("Poulet"));
-  assert.ok(!names.includes("Saumon"));
-  assert.equal(result.state.customSetting.keep, true);
-  assert.equal(result.state.items.find(item => item.name === "Produit inconnu").legacyFlag, "préserver");
-});
 
-test("fusion manuel + import conserve deux contributions et survit au remplacement", () => {
-  const initial = {
-    version: 1009,
-    items: [{ id: "manual-potato", name: "Pommes de terre", quantity: "200 g", aisle: "Fruits et légumes", checked: false, createdAt: 1 }],
-    products: []
+  const PURCHASE_PACKAGING_RULES = {
+    "capre": {
+      family: "mass",
+      capacity: 60,
+      label: count => count === 1 ? "1 petit bocal de câpres" : `${count} petits bocaux de câpres`
+    },
+    "cornichon": {
+      capacities: { "mass": 370, "count:unite": 20 },
+      label: count => count === 1 ? "1 petit bocal de cornichons" : `${count} petits bocaux de cornichons`
+    },
+    "tomate-cerise": {
+      capacities: { "mass": 250, "count:unite": 15 },
+      label: count => count === 1 ? "1 barquette de tomates cerises" : `${count} barquettes de tomates cerises`
+    },
+    "ail": {
+      capacities: { "count:gousse": 8 },
+      label: count => count === 1 ? "1 tête d’ail" : `${count} têtes d’ail`
+    },
+    "radis": {
+      capacities: { "count:unite": 12 },
+      label: count => count === 1 ? "1 botte de radis" : `${count} bottes de radis`
+    },
+    "yaourt-grec": {
+      family: "mass",
+      capacity: 125,
+      label: count => count === 1 ? "1 pot de yaourt grec" : `${count} pots de yaourt grec`
+    },
+    "courgette": {
+      capacities: { "count:filet": 1 },
+      label: count => count === 1 ? "1 filet de 4/5 courgettes" : `${count} filets de 4/5 courgettes`
+    }
   };
-  const added = Core.applyImport(initial, validated(contract({
-    items: [{
-      productKey: "pomme-de-terre",
-      displayName: "Pommes de terre",
-      exactQuantity: 300,
-      exactUnit: "g",
-      purchaseLabel: "300 g",
-      aisle: "Fruits et légumes",
-      sources: []
-    }]
-  })), { mode: "add", now: 1000, uid: deterministicUid() }).state;
-  assert.equal(added.items[0].quantity, "500 g");
-  assert.deepEqual(added.items[0].mcContributions.map(entry => entry.origin), ["manual", "mon-carnet"]);
 
-  const replacement = Core.applyImport(added, validated(contract({
-    importId: "new-import",
-    sourceKey: "recipe:carrots",
-    sourceLabel: "Carottes",
-    items: [{ productKey: "carotte", displayName: "Carottes", exactQuantity: 2, exactUnit: "unité", purchaseLabel: "2", aisle: "Fruits et légumes", sources: [] }]
-  })), { mode: "replace", now: 2000, uid: deterministicUid() }).state;
-  const potatoes = replacement.items.find(item => item.name === "Pommes de terre");
-  assert.ok(potatoes);
-  assert.equal(potatoes.quantity, "200 g");
-  assert.equal(potatoes.mcContributions.length, 1);
-  assert.equal(potatoes.mcContributions[0].origin, "manual");
-});
-
-test("unités incompatibles restent deux lignes, jamais « 2 + 300 g »", () => {
-  const state = {
-    version: 1009,
-    items: [{ id: "manual-tomato", name: "Tomates", quantity: "2", aisle: "Fruits et légumes", checked: false, createdAt: 1 }],
-    products: []
+  const HEADING_ALIASES = {
+    "eau": "Eau",
+    "eaux": "Eau",
+    "epicerie": "Épicerie",
+    "epiceries": "Épicerie",
+    "fruit": "Fruits et légumes",
+    "fruits": "Fruits et légumes",
+    "legume": "Fruits et légumes",
+    "legumes": "Fruits et légumes",
+    "fruits-et-legumes": "Fruits et légumes",
+    "boucherie": "Boucherie",
+    "viande": "Boucherie",
+    "viandes": "Boucherie",
+    "charcuterie": "Charcuterie",
+    "poissonnerie": "Poissonnerie",
+    "poisson": "Poissonnerie",
+    "boulangerie": "Boulangerie",
+    "conserve": "Conserves",
+    "conserves": "Conserves",
+    "cremerie": "Crèmerie",
+    "produits-frais": "Crèmerie",
+    "surgele": "Surgelés",
+    "surgeles": "Surgelés",
+    "boisson": "Boissons",
+    "boissons": "Boissons",
+    "hygiene": "Hygiène",
+    "maison": "Maison",
+    "entretien": "Maison",
+    "divers": "Divers"
   };
-  const envelope = validated(contract({
-    items: [{
-      productKey: "tomate",
-      displayName: "Tomates",
-      exactQuantity: 300,
-      exactUnit: "g",
-      purchaseLabel: "300 g",
-      aisle: "Fruits et légumes",
-      sources: []
-    }]
-  }));
-  const preview = Core.previewImport(state, envelope, []);
-  assert.equal(preview.incompatibleCount, 1);
-  const result = Core.applyImport(state, envelope, { mode: "add", now: 1000, uid: deterministicUid() });
-  assert.equal(result.state.items.length, 2);
-  assert.equal(result.summary.incompatible, 1);
-  assert.ok(result.state.items.every(item => !String(item.quantity).includes("+")));
-});
 
-test("produit de réserve décoché reste visible dans l’aperçu mais n’est pas importé", () => {
-  const envelope = validated(contract({
-    items: [
-      { productKey: "sel", displayName: "Sel", exactQuantity: null, exactUnit: "", purchaseLabel: "", aisle: "Épicerie", isReserve: true, sources: [] },
-      { productKey: "oeuf", displayName: "Œufs", exactQuantity: 2, exactUnit: "unité", purchaseLabel: "2", aisle: "Crèmerie", sources: [] }
-    ]
-  }));
-  const preview = Core.previewImport({ version: 1009, items: [], products: [] }, envelope, []);
-  assert.equal(preview.receivedCount, 2);
-  assert.equal(preview.reserveCount, 1);
-  assert.equal(preview.selectedCount, 1);
-  const result = Core.applyImport({ version: 1009, items: [], products: [] }, envelope, { mode: "add", now: 1000, uid: deterministicUid() });
-  assert.equal(result.state.items.length, 1);
-  assert.equal(result.state.items[0].name, "Œufs");
-  assert.equal(result.summary.ignoredReserve, 1);
-});
+  const NON_ARTICLE_HEADINGS = new Set([
+    "a-acheter", "achats", "courses", "liste", "liste-de-courses",
+    "liste-des-courses"
+  ]);
 
-test("ancien format #mc= reste analysable", () => {
-  const legacy = Core.legacyContractFromText("Fruits et légumes\n- 400 g de pommes de terre\n- 2 courgettes");
-  assert.equal(legacy.valid, true, legacy.errors.join(" "));
-  assert.equal(legacy.envelope.legacy, true);
-  assert.equal(legacy.envelope.items.length, 2);
-  assert.equal(legacy.envelope.items[0].productKey, "pomme-de-terre");
-});
+  function clean(value, max) {
+    const limit = Number.isFinite(max) ? max : 220;
+    return String(value == null ? "" : value).replace(/\s+/g, " ").trim().slice(0, limit);
+  }
 
-test("annulation fonctionnelle : préparer et prévisualiser n’écrivent rien", () => {
-  const state = { version: 1009, items: [], products: [], marker: "intact" };
-  const snapshot = JSON.stringify(state);
-  const envelope = validated(contract());
-  Core.previewImport(state, envelope, []);
-  assert.equal(JSON.stringify(state), snapshot);
-});
+  function normalize(value) {
+    return clean(value, 300)
+      .toLocaleLowerCase("fr")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/œ/g, "oe")
+      .replace(/æ/g, "ae")
+      .replace(/[’']/g, " ")
+      .replace(/[^a-z0-9]+/g, " ")
+      .trim();
+  }
 
-test("sauvegarde JSON conserve historique, provenance et champs inconnus", () => {
-  const state = {
-    version: 1009,
-    items: [{ id: "manual", name: "Pain", quantity: "1", aisle: "Boulangerie", checked: false, createdAt: 1 }],
-    products: [],
-    unknownTopLevel: { keep: 42 }
+  function slug(value) {
+    return normalize(value).replace(/\s+/g, "-");
+  }
+
+  function clone(value) {
+    if (typeof structuredClone === "function") return structuredClone(value);
+    return JSON.parse(JSON.stringify(value));
+  }
+
+  function uid(prefix, now) {
+    const stamp = Number.isFinite(now) ? now : Date.now();
+    return `${prefix}-${stamp.toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+  }
+
+  const PRODUCT_TOKEN_SINGULARS = {
+    "filets": "filet",
+    "paves": "pave",
+    "boites": "boite",
+    "paquets": "paquet",
+    "branches": "branche",
+    "tranches": "tranche",
+    "bouteilles": "bouteille",
+    "sachets": "sachet",
+    "barquettes": "barquette",
+    "pots": "pot",
+    "bocaux": "bocal",
+    "gousses": "gousse",
+    "courgettes": "courgette",
+    "tomates": "tomate",
+    "cerises": "cerise",
+    "pommes": "pomme",
+    "carottes": "carotte",
+    "oignons": "oignon",
+    "echalotes": "echalote",
+    "poivrons": "poivron",
+    "aubergines": "aubergine",
+    "citrons": "citron",
+    "oeufs": "oeuf"
   };
-  const result = Core.applyImport(state, validated(contract()), { mode: "add", now: 1000, uid: deterministicUid() }).state;
-  const restored = JSON.parse(JSON.stringify(result));
-  assert.equal(restored.unknownTopLevel.keep, 42);
-  assert.equal(restored.mcImportHistory.length, 1);
-  assert.equal(restored.items.find(item => item.origin === "mon-carnet").mcContributions.length, 1);
-});
 
-test("syntaxe JavaScript valide dans les deux pages et le service worker", () => {
-  for (const file of ["index.html", "import.html"]) {
-    const html = fs.readFileSync(path.join(root, file), "utf8");
-    const inlineScripts = [...html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)];
-    assert.ok(inlineScripts.length > 0, `${file}: aucun script inline`);
-    inlineScripts.forEach(match => {
-      assert.doesNotThrow(() => new Function(match[1]), `${file}: erreur de syntaxe`);
+  function singularizeProductKey(key) {
+    return String(key || "")
+      .split("-")
+      .map(token => PRODUCT_TOKEN_SINGULARS[token] || token)
+      .join("-");
+  }
+
+  function stripLeadingPurchaseContainer(key) {
+    let result = String(key || "");
+    const patterns = [
+      /^(?:petit-|grand-)?bocal-de-(.+)$/,
+      /^barquette-de-(.+)$/,
+      /^boite-de-(.+)$/,
+      /^bouteille-d?e?-(.+)$/,
+      /^branche-de-(.+)$/,
+      /^filet-de-(.+)$/,
+      /^gousse-d?e?-(.+)$/,
+      /^paquet-de-(.+)$/,
+      /^pave-de-(.+)$/,
+      /^pot-de-(.+)$/,
+      /^sachet-de-(.+)$/,
+      /^tete-d?e?-(.+)$/,
+      /^tranche-de-(.+)$/
+    ];
+    for (const pattern of patterns) {
+      const match = result.match(pattern);
+      if (match && match[1]) {
+        result = match[1];
+        break;
+      }
+    }
+    return result;
+  }
+
+  const LEADING_CONTAINER_LABELS = [
+    [/^(?:(?:petit|grand)s?\s+)?boc(?:al|aux)\s+(?:de\s+|d[’']\s*)?(.+)$/i, "bocal"],
+    [/^barquettes?\s+(?:de\s+|d[’']\s*)?(.+)$/i, "barquette"],
+    [/^bo[iî]tes?\s+(?:de\s+|d[’']\s*)?(.+)$/i, "boîte"],
+    [/^bouteilles?\s+(?:de\s+|d[’']\s*)?(.+)$/i, "bouteille"],
+    [/^branches?\s+(?:de\s+|d[’']\s*)?(.+)$/i, "branche"],
+    [/^filets?\s+(?:de\s+|d[’']\s*)?(.+)$/i, "filet"],
+    [/^gousses?\s+(?:de\s+|d[’']\s*)?(.+)$/i, "gousse"],
+    [/^paquets?\s+(?:de\s+|d[’']\s*)?(.+)$/i, "paquet"],
+    [/^pav[eé]s?\s+(?:de\s+|d[’']\s*)?(.+)$/i, "pavé"],
+    [/^pots?\s+(?:de\s+|d[’']\s*)?(.+)$/i, "pot"],
+    [/^sachets?\s+(?:de\s+|d[’']\s*)?(.+)$/i, "sachet"],
+    [/^t[eê]tes?\s+(?:de\s+|d[’']\s*)?(.+)$/i, "tête"],
+    [/^tranches?\s+(?:de\s+|d[’']\s*)?(.+)$/i, "tranche"]
+  ];
+
+  function productLabelAndUnit(value) {
+    const label = clean(value, 140);
+    for (const [pattern, unit] of LEADING_CONTAINER_LABELS) {
+      const match = label.match(pattern);
+      if (match && match[1]) return { displayName: capitalize(match[1]), unit };
+    }
+    return { displayName: capitalize(label), unit: "" };
+  }
+
+  function canonicalProductKey(value, fallback) {
+    let key = slug(value || fallback);
+    if (!key) return "";
+    for (const qualifier of PREPARATION_QUALIFIERS) {
+      const q = qualifier.replace(/\s+/g, "-");
+      key = key.replace(new RegExp(`(?:^|-)${q}(?=-|$)`, "g"), "-");
+    }
+    key = key.replace(/-+/g, "-").replace(/^-|-$/g, "");
+    if (PRODUCT_ALIASES[key]) return PRODUCT_ALIASES[key];
+    key = singularizeProductKey(key);
+    key = stripLeadingPurchaseContainer(key);
+    key = singularizeProductKey(key);
+    if (/^tomate-(?:pelee|concassee|entiere)$/.test(key)) key = "tomate";
+    return PRODUCT_ALIASES[key] || key;
+  }
+
+  function capitalize(value) {
+    const text = clean(value, 140);
+    return text ? text.charAt(0).toLocaleUpperCase("fr") + text.slice(1) : "";
+  }
+
+  function normalizeUnit(value) {
+    let key = slug(value);
+    key = key
+      .replace(/^c-a-c(?:-de)?-cafe$/, "c-a-cafe")
+      .replace(/^c-a-s(?:-de)?-soupe$/, "c-a-soupe");
+    return UNIT_ALIASES[key] != null ? UNIT_ALIASES[key] : clean(value, 40);
+  }
+
+  function parseNumeric(value) {
+    if (typeof value === "number") return Number.isFinite(value) ? value : null;
+    const raw = clean(value, 40).replace(",", ".");
+    if (!raw) return null;
+    const mixed = raw.match(/^(\d+)\s+(\d+)\/(\d+)$/);
+    if (mixed && Number(mixed[3])) {
+      return Number(mixed[1]) + Number(mixed[2]) / Number(mixed[3]);
+    }
+    const fraction = raw.match(/^(\d+)\/(\d+)$/);
+    if (fraction && Number(fraction[2])) return Number(fraction[1]) / Number(fraction[2]);
+    const number = Number(raw);
+    return Number.isFinite(number) ? number : null;
+  }
+
+  function normalizedAmount(quantity, unit) {
+    const value = parseNumeric(quantity);
+    const normalizedUnit = normalizeUnit(unit);
+    if (value == null) {
+      let family = normalizedUnit ? `count:${slug(normalizedUnit)}` : "unspecified";
+      if (normalizedUnit === "g" || normalizedUnit === "kg") family = "mass";
+      if (normalizedUnit === "ml" || normalizedUnit === "cl" || normalizedUnit === "l") family = "volume";
+      if (normalizedUnit === "unité") family = "count:unite";
+      return { value: null, unit: normalizedUnit, family, baseValue: null };
+    }
+    if (normalizedUnit === "kg") {
+      return { value, unit: normalizedUnit, family: "mass", baseValue: value * 1000 };
+    }
+    if (normalizedUnit === "g") {
+      return { value, unit: normalizedUnit, family: "mass", baseValue: value };
+    }
+    if (normalizedUnit === "l") {
+      return { value, unit: normalizedUnit, family: "volume", baseValue: value * 1000 };
+    }
+    if (normalizedUnit === "cl") {
+      return { value, unit: normalizedUnit, family: "volume", baseValue: value * 10 };
+    }
+    if (normalizedUnit === "ml") {
+      return { value, unit: normalizedUnit, family: "volume", baseValue: value };
+    }
+    if (!normalizedUnit || normalizedUnit === "unité") {
+      return { value, unit: "unité", family: "count:unite", baseValue: value };
+    }
+    return {
+      value,
+      unit: normalizedUnit,
+      family: `count:${slug(normalizedUnit)}`,
+      baseValue: value
+    };
+  }
+
+  function parseQuantityText(value) {
+    const raw = clean(value, 120);
+    if (!raw) return normalizedAmount(null, "");
+    if (raw.includes("+")) return normalizedAmount(null, "");
+    const normalizedWords = raw
+      .replace(/^(?:un|une)\b/i, "1")
+      .replace(/^deux\b/i, "2")
+      .replace(/^trois\b/i, "3");
+    const match = normalizedWords.match(
+      /^(\d+(?:[.,]\d+)?|\d+\s+\d+\/\d+|\d+\/\d+)\s*(petit(?:s)?\s+boc(?:al|aux)|grand(?:s)?\s+boc(?:al|aux)|kg|g|ml|cl|l|unit[eé]s?|pi[eè]ces?|gousses?|t[eê]tes?|bouquets?|bottes?|bocaux?|barquettes?|pots?|bo[iî]tes?|paquets?|sachets?|bouteilles?|tranches?|filets?|pav[eé]s?|branches?|[eé]pis?|c\.?\s*[àa]\s*c\.?|c\.?\s*[àa]\s*s\.?)?\b/i
+    );
+    if (!match) return normalizedAmount(null, "");
+    return normalizedAmount(match[1], match[2] || "unité");
+  }
+
+  function formatNumber(value) {
+    if (!Number.isFinite(value)) return "";
+    const rounded = Math.round(value * 100) / 100;
+    return Number.isInteger(rounded)
+      ? String(rounded)
+      : String(rounded).replace(".", ",");
+  }
+
+  function formatBaseAmount(family, baseValue) {
+    if (!Number.isFinite(baseValue)) return "";
+    if (family === "mass") {
+      if (baseValue >= 1000 && baseValue % 1000 === 0) return `${formatNumber(baseValue / 1000)} kg`;
+      return `${formatNumber(baseValue)} g`;
+    }
+    if (family === "volume") {
+      if (baseValue >= 1000 && baseValue % 1000 === 0) return `${formatNumber(baseValue / 1000)} l`;
+      if (baseValue % 10 === 0) return `${formatNumber(baseValue / 10)} cl`;
+      return `${formatNumber(baseValue)} ml`;
+    }
+    const unitKey = family.startsWith("count:") ? family.slice(6) : "unite";
+    const unit = Object.values(UNIT_ALIASES).find(candidate => slug(candidate) === unitKey) || "unité";
+    if (unit === "unité") return formatNumber(baseValue);
+    const label = baseValue > 1 ? (UNIT_PLURALS[unit] || `${unit}s`) : unit;
+    return `${formatNumber(baseValue)} ${label}`;
+  }
+
+  function formatExact(quantity, unit) {
+    const amount = normalizedAmount(quantity, unit);
+    return amount.baseValue == null ? "" : formatBaseAmount(amount.family, amount.baseValue);
+  }
+
+  function classifyProduct(name, fallback, context) {
+    if (AISLES.includes(fallback)) return fallback;
+    const rawLabel = normalize(`${name || ""} ${context || ""}`);
+    const label = singularizeProductKey(slug(rawLabel)).replace(/-/g, " ");
+    if (/\b(?:boite|conserve)\b/.test(rawLabel) && /\btomates?\b/.test(rawLabel)) return "Conserves";
+    if (/\btomate\s+(?:pelee|concassee|entiere)\b/.test(rawLabel) && /\bboite\b/.test(rawLabel)) return "Conserves";
+    for (const aisle of AISLES) {
+      if ((CLASSIFICATION[aisle] || []).some(word => {
+        const term = singularizeProductKey(slug(word)).replace(/-/g, " ");
+        return label === term || label.startsWith(`${term} `) || label.includes(` ${term} `) || label.endsWith(` ${term}`);
+      })) return aisle;
+    }
+    return "Divers";
+  }
+
+  function canonicalSource(raw) {
+    if (!raw || typeof raw !== "object") return null;
+    const result = {};
+    for (const key of [
+      "id", "label", "mealDate", "mealSlot", "menuId", "menuTitle", "persons",
+      "recipeId", "recipeTitle", "sourceKey", "sourceLabel", "rawText"
+    ]) {
+      const value = clean(raw[key], key === "rawText" ? 500 : 180);
+      if (value) result[key] = value;
+    }
+    return Object.keys(result).length ? result : null;
+  }
+
+  function normalizeContractItem(raw, index) {
+    if (!raw || typeof raw !== "object") {
+      return { error: `L’article ${index + 1} n’est pas valide.` };
+    }
+    const displayName = capitalize(raw.displayName || raw.name || raw.label);
+    const productKey = canonicalProductKey(raw.productKey, displayName);
+    if (!displayName || !productKey) {
+      return { error: `L’article ${index + 1} n’a pas de nom exploitable.` };
+    }
+    const exactQuantity = parseNumeric(raw.exactQuantity != null ? raw.exactQuantity : raw.quantity);
+    const exactUnit = normalizeUnit(raw.exactUnit || raw.unit || "");
+    const purchaseLabel = clean(
+      raw.purchaseLabel || raw.purchaseQuantity || raw.achat || formatExact(exactQuantity, exactUnit),
+      120
+    );
+    const sources = Array.isArray(raw.sources)
+      ? raw.sources.map(canonicalSource).filter(Boolean).slice(0, 50)
+      : [];
+    const anomalies = Array.isArray(raw.anomalies)
+      ? raw.anomalies.map(value => clean(value, 220)).filter(Boolean).slice(0, 20)
+      : [];
+    const aisle = classifyProduct(displayName, raw.aisle || raw.rayon, `${exactUnit} ${purchaseLabel}`);
+    const isReserve = Boolean(raw.isReserve || raw.reserve);
+    const selected = typeof raw.selected === "boolean"
+      ? raw.selected
+      : (typeof raw.checked === "boolean" ? raw.checked : !isReserve);
+    return {
+      item: {
+        productKey,
+        displayName,
+        exactQuantity,
+        exactUnit,
+        purchaseLabel,
+        aisle,
+        sources,
+        isReserve,
+        selected,
+        anomalies
+      }
+    };
+  }
+
+  function fingerprintPayload(envelope) {
+    const items = (envelope.items || []).map(item => ({
+      productKey: canonicalProductKey(item.productKey, item.displayName),
+      displayName: normalize(item.displayName),
+      exactQuantity: item.exactQuantity == null ? null : Number(item.exactQuantity),
+      exactUnit: normalizeUnit(item.exactUnit),
+      purchaseLabel: normalize(item.purchaseLabel),
+      aisle: clean(item.aisle, 60),
+      selected: item.selected !== false,
+      isReserve: Boolean(item.isReserve)
+    })).sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b), "fr"));
+    const canonical = JSON.stringify({
+      schemaVersion: Number(envelope.schemaVersion) || CONTRACT_SCHEMA_VERSION,
+      sourceType: clean(envelope.sourceType, 60),
+      sourceKey: clean(envelope.sourceKey, 180),
+      items
+    });
+    let hash = 2166136261;
+    for (let index = 0; index < canonical.length; index += 1) {
+      hash ^= canonical.charCodeAt(index);
+      hash = Math.imul(hash, 16777619);
+    }
+    return `fnv1a:${(hash >>> 0).toString(16).padStart(8, "0")}`;
+  }
+
+  function validateContract(raw) {
+    const errors = [];
+    const warnings = [];
+    if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
+      return { valid: false, errors: ["Le transfert n’est pas un objet valide."], warnings, envelope: null };
+    }
+    const source = raw.payload && typeof raw.payload === "object" ? raw.payload : raw;
+    const schemaVersion = Number(source.schemaVersion);
+    if (schemaVersion !== CONTRACT_SCHEMA_VERSION) {
+      errors.push(`Version de transfert non prise en charge (${clean(source.schemaVersion, 20) || "absente"}).`);
+    }
+    const importId = clean(source.importId, 180);
+    const sourceType = clean(source.sourceType, 60);
+    const sourceKey = clean(source.sourceKey, 180);
+    const sourceLabel = clean(source.sourceLabel, 180);
+    const sentAt = clean(source.sentAt, 60);
+    if (!importId) errors.push("Identifiant d’import absent.");
+    if (!sourceType) errors.push("Type de provenance absent.");
+    if (!sourceKey) errors.push("Clé de provenance absente.");
+    if (!sourceLabel) errors.push("Libellé de provenance absent.");
+    if (!sentAt || Number.isNaN(Date.parse(sentAt))) warnings.push("La date d’envoi est absente ou illisible.");
+    if (!Array.isArray(source.items)) errors.push("La liste d’articles est absente.");
+    if (Array.isArray(source.items) && source.items.length > MAX_ITEMS) {
+      errors.push(`Le transfert dépasse ${MAX_ITEMS} articles.`);
+    }
+
+    const items = [];
+    if (Array.isArray(source.items)) {
+      source.items.slice(0, MAX_ITEMS).forEach((item, index) => {
+        const normalized = normalizeContractItem(item, index);
+        if (normalized.error) errors.push(normalized.error);
+        else items.push(normalized.item);
+      });
+    }
+    if (!items.length && !errors.length) errors.push("Aucun article exploitable.");
+
+    const envelope = {
+      schemaVersion: CONTRACT_SCHEMA_VERSION,
+      importId,
+      sourceType,
+      sourceKey,
+      sourceLabel,
+      sentAt: sentAt && !Number.isNaN(Date.parse(sentAt)) ? new Date(sentAt).toISOString() : new Date().toISOString(),
+      items,
+      legacy: Boolean(source.legacy)
+    };
+    const computedFingerprint = fingerprintPayload(envelope);
+    const suppliedFingerprint = clean(source.contentFingerprint, 180);
+    if (suppliedFingerprint.startsWith("fnv1a:") && suppliedFingerprint !== computedFingerprint) {
+      warnings.push("L’empreinte reçue ne correspond pas au contenu transféré.");
+    }
+    envelope.contentFingerprint = suppliedFingerprint || computedFingerprint;
+    envelope.localFingerprint = computedFingerprint;
+    return { valid: errors.length === 0, errors, warnings, envelope: errors.length ? null : envelope };
+  }
+
+  function headingFrom(value) {
+    return HEADING_ALIASES[slug(String(value || "").replace(/[*_#]+/g, " "))] || null;
+  }
+
+  function tidyLegacyName(value) {
+    let name = clean(value, 140)
+      .replace(/\s*,\s*idéalement\s+(?:du|de la)\s+panko\b/i, " panko")
+      .replace(/\bou\s+de\s+/gi, " ou ")
+      .replace(/\([^)]*(?:facultatif|optionnel|pour servir|selon le goût)[^)]*\)/gi, " ")
+      .replace(/^\s*(?:du|de la|des|le|la|les|un|une)\s+/i, "")
+      .replace(/^\s*d[’']\s*/i, "")
+      .replace(/\s*,\s*(?:en|avec|pour|afin|à servir|au moment de|de préférence)\b.*$/i, "")
+      .replace(/\s+(?:finement\s+)?(?:désossé(?:e|es|s)?|écrasé(?:e|es|s)?|haché(?:e|es|s)?|émincé(?:e|es|s)?|coupé(?:e|es|s)?|rincé(?:e|es|s)?|égoutté(?:e|es|s)?|pelé(?:e|es|s)?|épépiné(?:e|es|s)?|cuit(?:e|es|s)?)\s*$/i, "")
+      .replace(/[.,;:]+$/g, "")
+      .replace(/\s+/g, " ")
+      .trim();
+    if (!/^petits? pois\b/i.test(name)) {
+      name = name.replace(/^(?:petit(?:e|es|s)?|grand(?:e|es|s)?|gros(?:se|ses|s)?)\s+/i, "");
+    }
+    return capitalize(name);
+  }
+
+  function parseLegacyLine(raw, currentAisle) {
+    let line = clean(
+      String(raw || "")
+        .replace(/^\s*[-•·▪▫◦‣⁃–—*✓✔☐☑]+\s*/, "")
+        .replace(/\*\*/g, ""),
+      240
+    );
+    if (!line) return null;
+    const heading = headingFrom(line);
+    if (heading) return { heading };
+    if (NON_ARTICLE_HEADINGS.has(slug(line))) return { skip: true };
+
+    const juice = line.match(
+      /^(?:le\s+)?(?:jus|zeste)\s+de\s+(\d+(?:[.,]\d+)?)\s+(?:(?:petit(?:e|es|s)?|grand(?:e|es|s)?|gros(?:se|ses|s)?)\s+)?(citrons?|oranges?|pamplemousses?|clémentines?|mandarines?)\b/i
+    );
+    if (juice) {
+      const displayName = capitalize(juice[2]);
+      return {
+        productKey: canonicalProductKey("", displayName),
+        displayName,
+        exactQuantity: parseNumeric(juice[1]),
+        exactUnit: "unité",
+        purchaseLabel: juice[1],
+        aisle: classifyProduct(displayName, currentAisle, juice[1]),
+        sources: [{ rawText: line }],
+        isReserve: false,
+        selected: true,
+        anomalies: []
+      };
+    }
+
+    let name = line;
+    let quantityText = "";
+    const separated = line.match(/^(.+?)\s+(?:—|–)\s+(.+)$/);
+    if (separated) {
+      name = clean(separated[1], 140);
+      quantityText = clean(separated[2], 100);
+    } else {
+      const prefix = line.match(
+        /^(\d+(?:[.,]\d+)?|\d+\/\d+)\s*(petit(?:e)?\s+boc(?:al|aux)|grand(?:e)?\s+boc(?:al|aux)|gousses?|t[eê]tes?|bâtons?|batons?|bo[iî]tes?|paquets?|filets?|pav[eé]s?|branches?|bouteilles?|pots?|tranches?|pi[eè]ces?|barquettes?|sachets?|[eé]pis?|bouquets?|kg|cl|ml|g|l)?\b\s*(?:(?:de)\s+|d[’']\s*)?(.+)$/i
+      );
+      if (prefix) {
+        quantityText = clean(`${prefix[1]}${prefix[2] ? ` ${prefix[2]}` : ""}`, 100);
+        name = clean(prefix[3], 140);
+      }
+    }
+    const displayName = tidyLegacyName(name);
+    if (!displayName) return null;
+    const amount = parseQuantityText(quantityText);
+    return {
+      productKey: canonicalProductKey("", displayName),
+      displayName,
+      exactQuantity: amount.value,
+      exactUnit: amount.unit,
+      purchaseLabel: quantityText,
+      aisle: classifyProduct(displayName, currentAisle, `${amount.unit} ${quantityText}`),
+      sources: [{ rawText: line }],
+      isReserve: false,
+      selected: true,
+      anomalies: []
+    };
+  }
+
+  function legacyContractFromText(text, options) {
+    const config = options || {};
+    let aisle = "";
+    const items = [];
+    String(text || "").split(/\r?\n/).forEach(raw => {
+      const parsed = parseLegacyLine(raw, aisle);
+      if (!parsed || parsed.skip) return;
+      if (parsed.heading) {
+        aisle = parsed.heading;
+        return;
+      }
+      if (parsed.aisle === "Divers" && AISLES.includes(aisle)) parsed.aisle = aisle;
+      items.push(parsed);
+    });
+    const base = {
+      schemaVersion: CONTRACT_SCHEMA_VERSION,
+      importId: clean(config.importId, 180) || `legacy-${Date.now().toString(36)}`,
+      sourceType: "legacy",
+      sourceKey: clean(config.sourceKey, 180) || "legacy:mon-carnet",
+      sourceLabel: clean(config.sourceLabel, 180) || "Liste reçue de Mon Carnet",
+      sentAt: new Date(config.now || Date.now()).toISOString(),
+      items,
+      legacy: true
+    };
+    base.contentFingerprint = fingerprintPayload(base);
+    if (!config.importId) base.importId = `legacy-${base.contentFingerprint.replace(":", "-")}`;
+    return validateContract(base);
+  }
+
+  function normalizeContribution(raw) {
+    if (!raw || typeof raw !== "object") return null;
+    const displayName = capitalize(raw.displayName || raw.name);
+    const productKey = canonicalProductKey(raw.productKey, displayName);
+    if (!displayName || !productKey) return null;
+    const exactQuantity = parseNumeric(raw.exactQuantity);
+    const exactUnit = normalizeUnit(raw.exactUnit || "");
+    return {
+      origin: raw.origin === IMPORT_ORIGIN ? IMPORT_ORIGIN : (raw.origin === "manual" ? "manual" : "unknown"),
+      importId: clean(raw.importId, 180),
+      sourceType: clean(raw.sourceType, 60),
+      sourceKey: clean(raw.sourceKey, 180),
+      contentFingerprint: clean(raw.contentFingerprint, 180),
+      localFingerprint: clean(raw.localFingerprint, 180),
+      productKey,
+      displayName,
+      exactQuantity,
+      exactUnit,
+      purchaseLabel: clean(raw.purchaseLabel, 120),
+      aisle: classifyProduct(displayName, raw.aisle, `${exactUnit} ${raw.purchaseLabel || ""}`),
+      sources: Array.isArray(raw.sources) ? raw.sources.map(canonicalSource).filter(Boolean).slice(0, 50) : []
+    };
+  }
+
+  function contributionFromContract(envelope, item) {
+    return normalizeContribution({
+      origin: IMPORT_ORIGIN,
+      importId: envelope.importId,
+      sourceType: envelope.sourceType,
+      sourceKey: envelope.sourceKey,
+      contentFingerprint: envelope.contentFingerprint,
+      localFingerprint: envelope.localFingerprint,
+      productKey: item.productKey,
+      displayName: item.displayName,
+      exactQuantity: item.exactQuantity,
+      exactUnit: item.exactUnit,
+      purchaseLabel: item.purchaseLabel,
+      aisle: item.aisle,
+      sources: item.sources
     });
   }
-  assert.doesNotThrow(() => new Function(fs.readFileSync(path.join(root, "service-worker.js"), "utf8")));
-});
 
-test("écran de confirmation expose exactement trois actions avant import", () => {
-  const html = fs.readFileSync(path.join(root, "import.html"), "utf8");
-  const actionBlock = html.match(/<div class="actions" id="actions">([\s\S]*?)<\/div>/);
-  assert.ok(actionBlock);
-  const buttons = actionBlock[1].match(/<button\b/g) || [];
-  assert.equal(buttons.length, 3);
-  for (const id of ["replace-button", "add-button", "cancel-button"]) {
-    assert.equal((html.match(new RegExp(`id="${id}"`, "g")) || []).length, 1);
+  function manualContributionFromItem(item) {
+    if (!item) return null;
+    const rawDisplayName = capitalize(item.displayName || item.name || item.label);
+    const productInfo = productLabelAndUnit(rawDisplayName);
+    const displayName = productInfo.displayName || rawDisplayName;
+    const productKey = canonicalProductKey(item.productKey, rawDisplayName);
+    if (!displayName || !productKey) return null;
+    let parsed = parseQuantityText(item.quantity || item.qty || item.quantite);
+    if (parsed.value != null && parsed.unit === "unité" && productInfo.unit) {
+      parsed = normalizedAmount(parsed.value, productInfo.unit);
+    }
+    return normalizeContribution({
+      origin: "manual",
+      sourceKey: clean(item.id, 180),
+      productKey,
+      displayName,
+      exactQuantity: parsed.value,
+      exactUnit: parsed.unit,
+      purchaseLabel: clean(item.quantity || item.qty || item.quantite, 120),
+      aisle: classifyProduct(displayName, item.aisle || item.rayon, `${productInfo.unit || parsed.unit} ${rawDisplayName} ${item.quantity || item.qty || item.quantite || ""}`)
+    });
   }
-});
 
-test("transport canonique, aliases et fallback historique restent acceptés", () => {
-  const html = fs.readFileSync(path.join(root, "import.html"), "utf8");
-  assert.match(html, /monCarnet\.clairCourses\.transfer\.v1:/);
-  assert.match(html, /mc-import:v1:/);
-  assert.match(html, /query\.get\("transfer"\)/);
-  assert.match(html, /#mci=/);
-  assert.match(html, /#mcjson=/);
-  assert.match(html, /#mcj=/);
-  assert.match(html, /#mc=/);
-  const startBody = html.match(/function start\(\)\s*\{([\s\S]*?)\n\s*\}\n\n\s*\$\("replace-button"\)/);
-  assert.ok(startBody);
-  assert.doesNotMatch(startBody[1], /writeState\s*\(|localStorage\.setItem\s*\(/);
-});
-
-test("service worker reste un cache statique et sépare accueil/import", () => {
-  const sw = fs.readFileSync(path.join(root, "service-worker.js"), "utf8");
-  assert.match(sw, /"\.\/import\.html"/);
-  assert.match(sw, /"\.\/assets\/clair-import-core\.js"/);
-  assert.match(sw, /pathname\.endsWith\("\/import\.html"\)/);
-  assert.doesNotMatch(sw, /response\.text\s*\(/i);
-  assert.doesNotMatch(sw, /document\.documentElement|<\/body>|innerHTML/i);
-  const index = fs.readFileSync(path.join(root, "index.html"), "utf8");
-  assert.match(index, /rel="manifest"/);
-  assert.match(index, /serviceWorker\.register\("\.\/service-worker\.js"/);
-});
-
-test("l’application principale préserve provenance et historique au chargement", () => {
-  const index = fs.readFileSync(path.join(root, "index.html"), "utf8");
-  assert.match(index, /\{\.\.\.source,version:APP_VERSION/);
-  assert.match(index, /normalized\.mcContributions/);
-  assert.match(index, /ImportCore\.mergeStoredItems/);
-  assert.match(index, /ImportCore\.detachItemToManual/);
-  assert.match(index, /mcImportHistory:ImportCore\?ImportCore\.normalizeHistory/);
-});
-
-test("tous les fichiers pré-cachés existent", () => {
-  for (const file of [
-    "index.html", "import.html", "assets/clair-import-core.js", "manifest.webmanifest",
-    "assets/icon.svg", "assets/icon-180.png", "assets/icon-192.png", "assets/icon-512.png"
-  ]) {
-    assert.equal(fs.existsSync(path.join(root, file)), true, `${file} absent`);
+  function contributionAmount(contribution, preferPurchase) {
+    if (!contribution) return normalizedAmount(null, "");
+    if (preferPurchase && contribution.purchaseLabel) {
+      const purchase = parseQuantityText(contribution.purchaseLabel);
+      if (purchase.baseValue != null) return purchase;
+    }
+    return normalizedAmount(contribution.exactQuantity, contribution.exactUnit);
   }
-});
 
+  function compatibleContributions(first, second) {
+    const a = contributionAmount(first, false);
+    const b = contributionAmount(second, false);
+    if (a.family === "unspecified" || b.family === "unspecified") {
+      const ap = contributionAmount(first, true);
+      const bp = contributionAmount(second, true);
+      return ap.family !== "unspecified" && ap.family === bp.family;
+    }
+    return a.family === b.family;
+  }
 
-test("deux imports de câpres recalculent le besoin exact avant le conditionnement", () => {
-  const firstEnvelope = validated(contract({
-    importId: "capres-1",
-    sourceKey: "recipe:capres-1",
-    items: [{
-      productKey: "capre",
-      displayName: "Câpres",
-      exactQuantity: 15,
-      exactUnit: "g",
-      purchaseLabel: "1 petit bocal de câpres",
-      aisle: "Épicerie",
-      sources: []
-    }]
-  }));
-  const secondEnvelope = validated(contract({
-    importId: "capres-2",
-    sourceKey: "recipe:capres-2",
-    items: [{
-      productKey: "capre",
-      displayName: "Câpres",
-      exactQuantity: 20,
-      exactUnit: "g",
-      purchaseLabel: "1 petit bocal de câpres",
-      aisle: "Épicerie",
-      sources: []
-    }]
-  }));
-  const first = Core.applyImport({ version: 1009, items: [], products: [] }, firstEnvelope, {
-    mode: "add", now: 1000, uid: deterministicUid()
-  }).state;
-  const second = Core.applyImport(first, secondEnvelope, {
-    mode: "add", now: 2000, uid: deterministicUid()
-  }).state;
-  assert.equal(second.items.length, 1);
-  assert.equal(second.items[0].quantity, "1 petit bocal");
-  assert.equal(second.items[0].name, "Câpres");
-});
+  function itemContributions(item, includeManualFallback) {
+    const stored = Array.isArray(item && item.mcContributions)
+      ? item.mcContributions.map(normalizeContribution).filter(Boolean)
+      : [];
+    if (stored.length || includeManualFallback === false) return stored;
+    const manual = manualContributionFromItem(item);
+    return manual ? [manual] : [];
+  }
 
-test("ligatures, rayons et singuliers/pluriels sont normalisés", () => {
-  assert.equal(Core.canonicalProductKey("", "œufs"), "oeuf");
-  assert.equal(Core.classifyProduct("œufs"), "Crèmerie");
-  assert.equal(Core.classifyProduct("bœuf"), "Boucherie");
-  assert.equal(Core.classifyProduct("bavette de bœuf"), "Boucherie");
-  assert.equal(Core.classifyProduct("côte de bœuf"), "Boucherie");
-  assert.equal(Core.classifyProduct("1 boîte de tomates pelées"), "Conserves");
-  assert.equal(Core.canonicalProductKey("", "filets de poulet"), Core.canonicalProductKey("", "filet de poulet"));
-  assert.equal(Core.canonicalProductKey("", "pavés de saumon"), Core.canonicalProductKey("", "pavé de saumon"));
-  assert.equal(Core.canonicalProductKey("", "boîtes de tomates"), Core.canonicalProductKey("", "boîte de tomates"));
-  assert.equal(Core.canonicalProductKey("", "paquets de pâtes"), Core.canonicalProductKey("", "paquet de pâtes"));
-  assert.equal(Core.canonicalProductKey("", "tomates cerises"), "tomate-cerise");
-});
+  function contributionFamily(contribution) {
+    const exact = contributionAmount(contribution, false);
+    if (exact.family !== "unspecified") return exact.family;
+    return contributionAmount(contribution, true).family;
+  }
 
-test("l'aperçu détaillé expose chaque article et son statut sans modifier l'état", () => {
-  const state = {
-    version: 1009,
-    items: [{ id: "manual-potato", name: "Pommes de terre", quantity: "200 g", aisle: "Fruits et légumes", checked: false, createdAt: 1 }],
-    products: []
-  };
-  const before = JSON.stringify(state);
-  const envelope = validated(contract({
-    items: [
-      {
-        productKey: "pomme-de-terre",
-        displayName: "Pommes de terre",
-        exactQuantity: 300,
-        exactUnit: "g",
-        purchaseLabel: "300 g de pommes de terre",
-        aisle: "Fruits et légumes",
-        sources: []
-      },
-      {
-        productKey: "sel",
-        displayName: "Sel",
-        exactQuantity: null,
-        exactUnit: "",
-        purchaseLabel: "Sel",
-        aisle: "Épicerie",
-        isReserve: true,
-        selected: false,
-        sources: []
+  function itemCompatibilityFamily(item) {
+    const contributions = itemContributions(item, true);
+    const families = [...new Set(contributions.map(contributionFamily).filter(Boolean))];
+    return families.length === 1 ? families[0] : (families.length ? `mixed:${families.join("+")}` : "unspecified");
+  }
+
+  function itemProductKey(item) {
+    const contributions = itemContributions(item, false);
+    return canonicalProductKey(
+      item && item.productKey,
+      contributions[0] && contributions[0].productKey || item && (item.name || item.displayName)
+    );
+  }
+
+  function itemIdentityKey(item) {
+    const productKey = itemProductKey(item);
+    const hasProvenance = Array.isArray(item && item.mcContributions) && item.mcContributions.length > 0;
+    if (!hasProvenance) return productKey;
+    return `${productKey}|${itemCompatibilityFamily(item)}`;
+  }
+
+  function itemCompatibleWithContribution(item, contribution) {
+    if (itemProductKey(item) !== contribution.productKey) return false;
+    const contributions = itemContributions(item, true);
+    return contributions.length > 0 && contributions.every(existing => compatibleContributions(existing, contribution));
+  }
+
+  function mostPreciseName(contributions, fallback) {
+    const names = contributions.map(entry => clean(entry.displayName, 140)).filter(Boolean);
+    if (fallback) names.push(productLabelAndUnit(fallback).displayName || clean(fallback, 140));
+    names.sort((a, b) => {
+      const wordDiff = normalize(b).split(" ").length - normalize(a).split(" ").length;
+      return wordDiff || b.length - a.length;
+    });
+    return capitalize(names[0] || fallback || "");
+  }
+
+  function packagingRuleFor(productKey, family) {
+    const rule = PURCHASE_PACKAGING_RULES[canonicalProductKey(productKey, productKey)];
+    if (!rule) return null;
+    const capacity = rule.capacities ? rule.capacities[family] : (rule.family === family ? rule.capacity : null);
+    return Number(capacity) > 0 ? { ...rule, capacity: Number(capacity) } : null;
+  }
+
+  function packagedLabelForExact(productKey, family, baseValue) {
+    const rule = packagingRuleFor(productKey, family);
+    if (!rule || !Number.isFinite(baseValue) || baseValue <= 0) return "";
+    const packages = Math.max(1, Math.ceil((baseValue - 1e-9) / rule.capacity));
+    return rule.label(packages);
+  }
+
+  function stripProductFromPurchaseLabel(label, displayName) {
+    const full = clean(label, 120);
+    const name = clean(displayName, 140);
+    if (!full || !name) return full;
+    const foldedFull = normalize(full);
+    const foldedName = normalize(name);
+    if (!foldedName) return full;
+    const suffixes = [
+      ` de ${foldedName}`,
+      ` d ${foldedName}`,
+      ` ${foldedName}`
+    ];
+    for (const suffix of suffixes) {
+      if (!foldedFull.endsWith(suffix)) continue;
+      const wordsToRemove = suffix.trim().split(/\s+/).length;
+      const originalWords = full.split(/\s+/);
+      const candidate = originalWords.slice(0, Math.max(0, originalWords.length - wordsToRemove)).join(" ").trim();
+      if (candidate) return candidate;
+    }
+    return full;
+  }
+
+  function summarizeContributionQuantity(contributions, productKey) {
+    if (!contributions.length) return "";
+    if (contributions.length === 1) {
+      const only = contributions[0];
+      return clean(only.purchaseLabel, 120) || formatExact(only.exactQuantity, only.exactUnit);
+    }
+    const exactAmounts = contributions.map(entry => contributionAmount(entry, false));
+    if (
+      exactAmounts.every(amount => amount.baseValue != null) &&
+      new Set(exactAmounts.map(amount => amount.family)).size === 1
+    ) {
+      const family = exactAmounts[0].family;
+      const total = exactAmounts.reduce((sum, amount) => sum + amount.baseValue, 0);
+      return packagedLabelForExact(productKey, family, total) || formatBaseAmount(family, total);
+    }
+    const purchaseAmounts = contributions.map(entry => contributionAmount(entry, true));
+    if (
+      purchaseAmounts.every(amount => amount.baseValue != null) &&
+      new Set(purchaseAmounts.map(amount => amount.family)).size === 1
+    ) {
+      return formatBaseAmount(
+        purchaseAmounts[0].family,
+        purchaseAmounts.reduce((sum, amount) => sum + amount.baseValue, 0)
+      );
+    }
+    return clean(contributions[0].purchaseLabel, 120) ||
+      formatExact(contributions[0].exactQuantity, contributions[0].exactUnit);
+  }
+
+  function rebuildItem(item, contributions) {
+    const normalized = contributions.map(normalizeContribution).filter(Boolean);
+    if (!normalized.length) return null;
+    const result = { ...item };
+    result.mcContributions = normalized;
+    result.origin = normalized.every(entry => entry.origin === IMPORT_ORIGIN)
+      ? IMPORT_ORIGIN
+      : (normalized.every(entry => entry.origin === "manual") ? "manual" : "mixed");
+    result.productKey = normalized[0].productKey;
+    result.name = mostPreciseName(normalized, item && item.name);
+    const fullPurchaseLabel = summarizeContributionQuantity(normalized, result.productKey);
+    result.quantity = stripProductFromPurchaseLabel(fullPurchaseLabel, result.name);
+    result.aisle = normalized.find(entry => entry.aisle && entry.aisle !== "Divers")?.aisle ||
+      normalized[0].aisle || classifyProduct(result.name, item && item.aisle, result.quantity);
+    result.checked = Boolean(item && item.checked);
+    return result;
+  }
+
+  function mergeStoredItems(first, second) {
+    if (!first || !second || itemProductKey(first) !== itemProductKey(second)) return null;
+    const firstContributions = itemContributions(first, true);
+    const secondContributions = itemContributions(second, true);
+    if (!firstContributions.length || !secondContributions.length) return null;
+    if (!firstContributions.every(a => secondContributions.every(b => compatibleContributions(a, b)))) return null;
+    const merged = rebuildItem(
+      { ...first, checked: Boolean(first.checked && second.checked), createdAt: Math.min(Number(first.createdAt) || Date.now(), Number(second.createdAt) || Date.now()) },
+      [...firstContributions, ...secondContributions]
+    );
+    return merged;
+  }
+
+  function addManualContribution(existing, manualItem) {
+    const contribution = manualContributionFromItem(manualItem);
+    if (!contribution || !itemCompatibleWithContribution(existing, contribution)) return null;
+    const contributions = itemContributions(existing, true);
+    return rebuildItem(existing, [...contributions, contribution]);
+  }
+
+  function detachItemToManual(item, changes) {
+    const result = { ...item, ...(changes || {}) };
+    delete result.mcContributions;
+    delete result.origin;
+    result.productKey = canonicalProductKey("", result.name || result.displayName);
+    return result;
+  }
+
+  function normalizeHistory(history) {
+    if (!Array.isArray(history)) return [];
+    return history.map(raw => ({
+      importId: clean(raw && raw.importId, 180),
+      sourceKey: clean(raw && raw.sourceKey, 180),
+      sourceType: clean(raw && raw.sourceType, 60),
+      sourceLabel: clean(raw && raw.sourceLabel, 180),
+      contentFingerprint: clean(raw && raw.contentFingerprint, 180),
+      localFingerprint: clean(raw && raw.localFingerprint, 180),
+      importedAt: clean(raw && raw.importedAt, 60),
+      mode: clean(raw && raw.mode, 40),
+      itemCount: Number(raw && raw.itemCount) || 0
+    })).filter(entry => entry.importId || entry.contentFingerprint).slice(-MAX_HISTORY);
+  }
+
+  function detectDuplicate(envelope, history) {
+    const entries = normalizeHistory(history);
+    return entries.slice().reverse().find(entry => {
+      if (entry.importId && entry.importId === envelope.importId) return true;
+      if (entry.sourceKey !== envelope.sourceKey) return false;
+      const localMatches = Boolean(
+        entry.localFingerprint &&
+        envelope.localFingerprint &&
+        entry.localFingerprint === envelope.localFingerprint
+      );
+      const suppliedMatches = Boolean(
+        entry.contentFingerprint &&
+        entry.contentFingerprint === envelope.contentFingerprint &&
+        (
+          !entry.localFingerprint ||
+          !envelope.localFingerprint ||
+          localMatches
+        )
+      );
+      return localMatches || suppliedMatches;
+    }) || null;
+  }
+
+  function provenanceMatchesEnvelope(entry, envelope) {
+    if (!entry) return false;
+    if (entry.importId && entry.importId === envelope.importId) return true;
+    if (entry.sourceKey !== envelope.sourceKey) return false;
+    const localMatches = Boolean(
+      entry.localFingerprint &&
+      envelope.localFingerprint &&
+      entry.localFingerprint === envelope.localFingerprint
+    );
+    const suppliedMatches = Boolean(
+      entry.contentFingerprint &&
+      entry.contentFingerprint === envelope.contentFingerprint &&
+      (
+        !entry.localFingerprint ||
+        !envelope.localFingerprint ||
+        localMatches
+      )
+    );
+    return localMatches || suppliedMatches;
+  }
+
+  function previewImport(state, envelope, warnings) {
+    const source = state && typeof state === "object" ? state : {};
+    const existingItems = Array.isArray(source.items) ? source.items : [];
+    let newCount = 0;
+    let existingCount = 0;
+    let compatibleCount = 0;
+    let incompatibleCount = 0;
+    let reserveCount = 0;
+    let selectedCount = 0;
+    const anomalies = [...(warnings || [])];
+    const details = [];
+
+    for (const item of envelope.items) {
+      const reserve = item.isReserve || item.selected === false;
+      if (reserve) reserveCount += 1;
+      const contribution = contributionFromContract(envelope, item);
+      const candidates = existingItems.filter(existing => itemProductKey(existing) === contribution.productKey);
+      let status = reserve ? "reserve" : "new";
+      if (!reserve) {
+        selectedCount += 1;
+        anomalies.push(...item.anomalies);
+        if (!candidates.length) {
+          newCount += 1;
+        } else {
+          existingCount += 1;
+          if (candidates.some(existing => itemCompatibleWithContribution(existing, contribution))) {
+            compatibleCount += 1;
+            status = "compatible";
+          } else {
+            incompatibleCount += 1;
+            status = "incompatible";
+          }
+        }
       }
-    ]
-  }));
-  const preview = Core.previewImport(state, envelope, []);
-  assert.equal(preview.details.length, 2);
-  assert.equal(preview.details[0].status, "compatible");
-  assert.equal(preview.details[1].status, "reserve");
-  assert.deepEqual(preview.details[0].existingLabels, ["200 g Pommes de terre"]);
-  assert.equal(JSON.stringify(state), before);
-});
+      details.push({
+        productKey: item.productKey,
+        displayName: item.displayName,
+        purchaseLabel: item.purchaseLabel || formatExact(item.exactQuantity, item.exactUnit),
+        exactLabel: formatExact(item.exactQuantity, item.exactUnit),
+        aisle: item.aisle,
+        status,
+        selected: item.selected !== false,
+        isReserve: Boolean(item.isReserve),
+        existingLabels: candidates.map(candidate => clean(`${candidate.quantity || ""} ${candidate.name || ""}`, 180)).filter(Boolean)
+      });
+    }
 
-test("Remplacer efface l'historique devenu obsolète avant d'enregistrer le nouvel import", () => {
-  const oldEnvelope = validated(contract({
-    importId: "old-history",
-    sourceKey: "recipe:old-history",
-    items: [{ productKey: "saumon", displayName: "Saumon", exactQuantity: 300, exactUnit: "g", purchaseLabel: "300 g de saumon", aisle: "Poissonnerie", sources: [] }]
-  }));
-  const withOld = Core.applyImport({ version: 1009, items: [], products: [] }, oldEnvelope, {
-    mode: "add", now: 1000, uid: deterministicUid()
-  }).state;
-  const newEnvelope = validated(contract({
-    importId: "new-history",
-    sourceKey: "recipe:new-history",
-    items: [{ productKey: "carotte", displayName: "Carottes", exactQuantity: 2, exactUnit: "unité", purchaseLabel: "2 carottes", aisle: "Fruits et légumes", sources: [] }]
-  }));
-  const replaced = Core.applyImport(withOld, newEnvelope, {
-    mode: "replace", now: 2000, uid: deterministicUid()
-  }).state;
-  assert.equal(replaced.mcImportHistory.length, 1);
-  assert.equal(replaced.mcImportHistory[0].importId, "new-history");
-  assert.equal(Core.detectDuplicate(oldEnvelope, replaced.mcImportHistory), null);
-});
+    const history = normalizeHistory(source.mcImportHistory);
+    const duplicate = detectDuplicate(envelope, history);
+    return {
+      sourceType: envelope.sourceType,
+      sourceKey: envelope.sourceKey,
+      sourceLabel: envelope.sourceLabel,
+      sentAt: envelope.sentAt,
+      receivedCount: envelope.items.length,
+      selectedCount,
+      newCount,
+      existingCount,
+      compatibleCount,
+      incompatibleCount,
+      reserveCount,
+      anomalyCount: anomalies.filter(Boolean).length,
+      anomalies: anomalies.filter(Boolean),
+      details,
+      duplicate,
+      traceableImportCount: existingItems.filter(item =>
+        itemContributions(item, false).some(contribution => contribution.origin === IMPORT_ORIGIN)
+      ).length
+    };
+  }
 
-test("l'écran de confirmation affiche la liste détaillée reçue", () => {
-  const html = fs.readFileSync(path.join(root, "import.html"), "utf8");
-  assert.match(html, /id="received-items"/);
-  assert.match(html, /function renderReceivedItems\(\)/);
-  assert.match(html, /Besoin exact/);
-  assert.match(html, /Déjà dans la liste/);
-});
+  function removeMonContributions(items, predicate) {
+    const result = [];
+    let removedContributions = 0;
+    let removedItems = 0;
+    let manualPreserved = 0;
+    for (const raw of items || []) {
+      const stored = itemContributions(raw, false);
+      if (!stored.length) {
+        result.push(raw);
+        manualPreserved += 1;
+        continue;
+      }
+      const kept = stored.filter(contribution => {
+        if (contribution.origin !== IMPORT_ORIGIN) return true;
+        const shouldRemove = typeof predicate === "function" ? predicate(contribution) : true;
+        if (shouldRemove) removedContributions += 1;
+        return !shouldRemove;
+      });
+      if (kept.length === stored.length) {
+        result.push(raw);
+        continue;
+      }
+      if (!kept.length) {
+        removedItems += 1;
+        continue;
+      }
+      const rebuilt = rebuildItem(raw, kept);
+      if (rebuilt) {
+        result.push(rebuilt);
+        if (kept.some(contribution => contribution.origin !== IMPORT_ORIGIN)) manualPreserved += 1;
+      }
+    }
+    return { items: result, removedContributions, removedItems, manualPreserved };
+  }
 
-test("les noms manuels avec conditionnement rejoignent le même produit structuré", () => {
-  const fixtures = [
-    ["filet de poulet", "poulet"],
-    ["filets de poulet", "poulet"],
-    ["pavé de saumon", "saumon"],
-    ["boîte de tomates pelées", "tomate"],
-    ["paquet de pâtes", "pates"],
-    ["branche de céleri", "celeri"],
-    ["bocal de câpres", "capre"],
-    ["barquette de tomates cerises", "tomate-cerise"]
-  ];
-  fixtures.forEach(([manual, expected]) => {
-    assert.equal(Core.canonicalProductKey("", manual), expected, manual);
+  function applyImport(state, envelope, options) {
+    const config = options || {};
+    const mode = config.mode === "replace" || config.mode === "replace-duplicate" ? config.mode : "add";
+    const next = clone(state && typeof state === "object" ? state : {});
+    next.items = Array.isArray(next.items) ? next.items : [];
+    next.products = Array.isArray(next.products) ? next.products : [];
+    next.mcImportHistory = normalizeHistory(next.mcImportHistory);
+    const duplicate = detectDuplicate(envelope, next.mcImportHistory);
+    if (duplicate && !config.allowDuplicate && mode !== "replace-duplicate") {
+      const error = new Error("Cet envoi a déjà été importé.");
+      error.code = "DUPLICATE_IMPORT";
+      error.duplicate = duplicate;
+      throw error;
+    }
+
+    const summary = {
+      added: 0,
+      merged: 0,
+      incompatible: 0,
+      ignoredReserve: 0,
+      removedContributions: 0,
+      removedItems: 0,
+      manualPreserved: 0
+    };
+
+    if (mode === "replace") {
+      const removal = removeMonContributions(next.items);
+      next.items = removal.items;
+      next.mcImportHistory = [];
+      Object.assign(summary, {
+        removedContributions: removal.removedContributions,
+        removedItems: removal.removedItems,
+        manualPreserved: removal.manualPreserved
+      });
+    } else if (mode === "replace-duplicate") {
+      const removal = removeMonContributions(next.items, contribution =>
+        provenanceMatchesEnvelope(contribution, envelope)
+      );
+      next.items = removal.items;
+      Object.assign(summary, {
+        removedContributions: removal.removedContributions,
+        removedItems: removal.removedItems,
+        manualPreserved: removal.manualPreserved
+      });
+    }
+
+    for (const item of envelope.items) {
+      if (item.selected === false) {
+        summary.ignoredReserve += 1;
+        continue;
+      }
+      const contribution = contributionFromContract(envelope, item);
+      const sameProduct = next.items.filter(existing => itemProductKey(existing) === contribution.productKey);
+      const compatible = sameProduct.find(existing => itemCompatibleWithContribution(existing, contribution));
+      if (compatible) {
+        const index = next.items.indexOf(compatible);
+        const existingContributions = itemContributions(compatible, true);
+        const rebuilt = rebuildItem(
+          { ...compatible, checked: false },
+          [...existingContributions, contribution]
+        );
+        next.items[index] = rebuilt;
+        summary.merged += 1;
+        continue;
+      }
+      const createdAt = Number(config.now) || Date.now();
+      const newItem = rebuildItem({
+        id: typeof config.uid === "function" ? config.uid("item") : uid("item", createdAt + summary.added),
+        name: item.displayName,
+        quantity: item.purchaseLabel,
+        aisle: item.aisle,
+        checked: false,
+        createdAt: createdAt + summary.added
+      }, [contribution]);
+      next.items.push(newItem);
+      summary.added += 1;
+      if (sameProduct.length) summary.incompatible += 1;
+    }
+
+    const historyEntry = {
+      importId: envelope.importId,
+      sourceKey: envelope.sourceKey,
+      sourceType: envelope.sourceType,
+      sourceLabel: envelope.sourceLabel,
+      contentFingerprint: envelope.contentFingerprint,
+      localFingerprint: envelope.localFingerprint,
+      importedAt: new Date(Number(config.now) || Date.now()).toISOString(),
+      mode,
+      itemCount: envelope.items.filter(item => item.selected !== false).length
+    };
+    if (mode === "replace-duplicate") {
+      next.mcImportHistory = next.mcImportHistory.filter(entry =>
+        !provenanceMatchesEnvelope(entry, envelope)
+      );
+    }
+    next.mcImportHistory.push(historyEntry);
+    next.mcImportHistory = next.mcImportHistory.slice(-MAX_HISTORY);
+    next.updatedAt = Number(config.now) || Date.now();
+    return { state: next, summary, historyEntry };
+  }
+
+  function decodeBase64Url(value) {
+    const normalizedValue = String(value || "").replace(/-/g, "+").replace(/_/g, "/");
+    const padding = "=".repeat((4 - normalizedValue.length % 4) % 4);
+    const binary = typeof atob === "function"
+      ? atob(normalizedValue + padding)
+      : Buffer.from(normalizedValue + padding, "base64").toString("binary");
+    const bytes = Uint8Array.from(binary, character => character.charCodeAt(0));
+    if (typeof TextDecoder === "function") return new TextDecoder().decode(bytes);
+    return decodeURIComponent(Array.from(bytes).map(byte => `%${byte.toString(16).padStart(2, "0")}`).join(""));
+  }
+
+  return Object.freeze({
+    AISLES,
+    CONTRACT_SCHEMA_VERSION,
+    IMPORT_ORIGIN,
+    MAX_HISTORY,
+    addManualContribution,
+    applyImport,
+    canonicalProductKey,
+    classifyProduct,
+    clean,
+    packagedLabelForExact,
+    stripProductFromPurchaseLabel,
+    clone,
+    compatibleContributions,
+    decodeBase64Url,
+    detachItemToManual,
+    detectDuplicate,
+    fingerprintPayload,
+    formatBaseAmount,
+    formatExact,
+    itemCompatibilityFamily,
+    itemContributions,
+    itemIdentityKey,
+    itemProductKey,
+    legacyContractFromText,
+    manualContributionFromItem,
+    mergeStoredItems,
+    normalize,
+    normalizeContractItem,
+    normalizeContribution,
+    normalizeHistory,
+    normalizeUnit,
+    parseNumeric,
+    parseQuantityText,
+    previewImport,
+    rebuildItem,
+    removeMonContributions,
+    slug,
+    validateContract
   });
-  assert.equal(Core.canonicalProductKey("", "filet mignon"), "filet-mignon");
 });
 
-test("un article manuel nommé avec son conditionnement fusionne avec l’import structuré", () => {
-  const initial = {
-    version: 1009,
-    items: [{ id: "manual-filet", name: "Filet de poulet", quantity: "1", aisle: "Boucherie", checked: false, createdAt: 1 }],
-    products: []
+</script>
+<script>
+(()=>{
+  "use strict";
+
+  const ImportCore=window.ClairImportCore;
+  const STORAGE_KEY="clairCourses.state";
+  const PREVIOUS_KEY="clairCourses.previousList.v9";
+  const USAGE_KEY="clairCourses.usage.v10";
+  const MIGRATION_BACKUP_KEY="clairCourses.backup.v10.8";
+  const APP_VERSION=1009;
+  const APP_RELEASE="10.9";
+  const AISLES=["Eau","Épicerie","Fruits et légumes","Boucherie","Charcuterie","Poissonnerie","Boulangerie","Conserves","Crèmerie","Surgelés","Boissons","Hygiène","Maison","Divers"];
+  const CLASSIFICATION_ORDER=["Eau","Charcuterie","Conserves","Surgelés","Boissons","Poissonnerie","Boucherie","Crèmerie","Boulangerie","Épicerie","Fruits et légumes","Hygiène","Maison"];
+  const DEFAULT_PRODUCTS=[
+    {name:"Eau",quantity:"",aisle:"Eau"},{name:"Pain",quantity:"",aisle:"Boulangerie"},
+    {name:"Lait",quantity:"",aisle:"Crèmerie"},{name:"Beurre",quantity:"",aisle:"Crèmerie"},
+    {name:"Café",quantity:"",aisle:"Épicerie"},{name:"Papier aluminium",quantity:"",aisle:"Maison"},
+    {name:"Sacs-poubelle",quantity:"",aisle:"Maison"},{name:"Courgettes",quantity:"à l’unité | filet de 4/5",aisle:"Fruits et légumes"}
+  ];
+  const KEYWORDS={
+    "Eau":["eau","eaux","pack d eau","bouteille d eau","bouteilles d eau"],
+    "Épicerie":["café","céréale","chocolat","biscuit","farine","huile","moutarde","pâtes","riz","semoule","sel","sucre","thé","vinaigre","épice","sauce","condiment","gnocchi"],
+    "Fruits et légumes":["pdt","patate","patates","ail","aubergine","avocat","basilic","betterave","brocoli","carotte","céleri","champignon","chou","ciboulette","concombre","coriandre","courgette","échalote","épinard","haricot vert","mâche","maïs","mais","menthe","navet","oignon","persil","poireau","poivron","pomme de terre","radis","romarin","salade","thym","tomate","abricot","ananas","banane","cerise","citron","clémentine","figue","fraise","framboise","kiwi","mandarine","mangue","melon","mirabelle","nectarine","orange","pamplemousse","pastèque","pêche","poire","pomme","prune","raisin"],
+    "Boucherie":["agneau","bavette","boeuf","bœuf","canard","chipolata","côte de porc","dinde","entrecôte","escalope","filet mignon","lapin","merguez","porc","poulet","rôti","saucisse","steak","veau","viande"],
+    "Charcuterie":["andouillette","bacon","boudin","chorizo","jambon","lardon","lardons","mortadelle","pâté","pate","rillettes","salami","saucisson","terrine"],
+    "Poissonnerie":["bar","cabillaud","calamar","crevette","daurade","dorade","huître","maquereau","moule","poisson","saumon","sardine fraîche","sole","thon frais","truite"],
+    "Boulangerie":["baguette","brioche","pain","viennoiserie"],
+    "Conserves":["conserve","en boîte","en boite","boîte de thon","boite de thon","thon au naturel","sardines en boîte","sardines en boite","maïs en boîte","mais en boite","petits pois en boîte","petits pois en boite","haricots en boîte","haricots en boite"],
+    "Crèmerie":["beurre","camembert","crème","emmental","faisselle","fromage","lait","mozzarella","œuf","oeuf","parmesan","yaourt"],
+    "Surgelés":["surgelé","glace"],"Boissons":["jus","limonade","soda","sirop"],
+    "Hygiène":["dentifrice","déodorant","gel douche","savon","shampoing","papier toilette"],
+    "Maison":["aluminium","essuie-tout","papier cuisson","sac-poubelle","sacs-poubelle","éponge","lessive","liquide vaisselle"]
   };
-  const incoming = validated(contract({
-    importId: "filet-structured",
-    sourceKey: "recipe:filet:2",
-    items: [{
-      productKey: "poulet", displayName: "Poulet", exactQuantity: 2, exactUnit: "filet",
-      purchaseLabel: "2 filets de poulet", aisle: "Boucherie", sources: []
-    }]
-  }));
-  const result = Core.applyImport(initial, incoming, { mode: "add", now: 1000, uid: deterministicUid() });
-  assert.equal(result.state.items.length, 1);
-  assert.equal(result.state.items[0].name, "Poulet");
-  assert.equal(result.state.items[0].quantity, "3 filets");
-});
+  const HEADING_ALIASES={
+    "eau":"Eau","eaux":"Eau","epicerie":"Épicerie","epiceries":"Épicerie",
+    "fruit":"Fruits et légumes","fruits":"Fruits et légumes","legume":"Fruits et légumes","legumes":"Fruits et légumes","fruit legume":"Fruits et légumes","fruits legumes":"Fruits et légumes","fruit et legume":"Fruits et légumes","fruit et legumes":"Fruits et légumes","fruits et legume":"Fruits et légumes","fruits et legumes":"Fruits et légumes","legumes et fruits":"Fruits et légumes",
+    "viande":"Boucherie","viandes":"Boucherie","boucherie":"Boucherie","boucheries":"Boucherie","viande charcuterie":"Boucherie","viandes charcuterie":"Boucherie","viande et charcuterie":"Boucherie","viandes et charcuterie":"Boucherie","viande et charcuteries":"Boucherie","viandes et charcuteries":"Boucherie",
+    "charcuterie":"Charcuterie","charcuteries":"Charcuterie","poisson":"Poissonnerie","poissons":"Poissonnerie","poissonnerie":"Poissonnerie","poissonneries":"Poissonnerie","viande et poisson":"Boucherie","viandes et poisson":"Boucherie","viande et poissons":"Boucherie","viandes et poissons":"Boucherie","viande poisson":"Boucherie","viandes poisson":"Boucherie",
+    "boulangerie":"Boulangerie","boulangeries":"Boulangerie","conserve":"Conserves","conserves":"Conserves","cremerie":"Crèmerie","cremeries":"Crèmerie","produit frais":"Crèmerie","produits frais":"Crèmerie","surgele":"Surgelés","surgeles":"Surgelés","boisson":"Boissons","boissons":"Boissons","hygiene":"Hygiène","maison":"Maison","maisons":"Maison","entretien":"Maison","entretiens":"Maison","divers":"Divers"
+  };
+  const NON_ARTICLE_HEADINGS=new Set(["liste","courses","liste des courses","liste de courses","a acheter","achats"]);
+  const LEGACY_FALSE_HEADINGS=new Set([
+    "fruit","fruits","legume","legumes","fruit legume","fruits legumes","fruit et legume","fruit et legumes","fruits et legume","fruits et legumes","legumes et fruits",
+    "viande","viandes","boucherie","boucheries","viande charcuterie","viandes charcuterie","viande et charcuterie","viandes et charcuterie","viande et charcuteries","viandes et charcuteries","charcuterie","charcuteries","poisson","poissons","poissonnerie","poissonneries","viande et poisson","viandes et poisson","viande et poissons","viandes et poissons","viande poisson","viandes poisson",
+    "produit frais","produits frais","cremerie","cremeries","epicerie","epiceries","surgele","surgeles","boisson","boissons","hygiene","entretien","entretiens","maison","maisons","divers"
+  ]);
+  const AMBIGUOUS_LEGACY_HEADINGS=new Set(["eau","eaux"]);
+  const VEGETABLE_WORDS=["ail","aubergine","avocat","basilic","betterave","brocoli","carotte","celeri","champignon","chou","ciboulette","concombre","coriandre","courgette","echalote","epinard","haricot vert","mache","mais","menthe","navet","oignon","persil","poireau","poivron","pomme de terre","radis","romarin","salade","thym","tomate"];
+  const FRUIT_WORDS=["abricot","ananas","banane","cerise","citron","clementine","figue","fraise","framboise","kiwi","mandarine","mangue","melon","mirabelle","nectarine","orange","pamplemousse","pasteque","peche","poire","pomme","prune","raisin"];
+  const NAME_ALIASES={"pdt":"pomme de terre","pomme de terre":"pomme de terre","pommes de terre":"pomme de terre","patate":"pomme de terre","patates":"pomme de terre","courgette":"courgette","courgettes":"courgette","tomate":"tomate","tomates":"tomate","carotte":"carotte","carottes":"carotte","oignon":"oignon","oignons":"oignon","oeuf":"oeuf","oeufs":"oeuf"};
 
-test("la page d’import utilise le secours du lien si le stockage temporaire manque", () => {
-  const importHtml = fs.readFileSync(path.join(root, "import.html"), "utf8");
-  assert.match(importHtml, /try\s*\{[\s\S]{0,180}findTransferByToken[\s\S]{0,320}hasFallback/);
-  assert.match(importHtml, /hash\.startsWith\("#mcjson="\)/);
-  assert.match(importHtml, /copie de secours incluse dans le lien/);
-});
+  const $=id=>document.getElementById(id);
+  const els={
+    statusMain:$("status-main"),statusSub:$("status-sub"),progressBadge:$("progress-badge"),counterLabel:$("counter-label"),progressPercent:$("progress-percent"),progressTrack:$("progress-track"),progressFill:$("progress-fill"),quickAdd:$("quick-add"),quickChat:$("quick-chat"),courseModeButton:$("course-mode-button"),wakeLockButton:$("wake-lock-button"),
+    productsPanel:$("products-panel"),productsCount:$("products-count"),productSearch:$("product-search"),productsList:$("products-list"),emptyProducts:$("empty-products"),addProductButton:$("add-product-button"),listCount:$("list-count"),emptyState:$("empty-state"),aislesRoot:$("aisles-root"),
+    shareButton:$("share-button"),newListButton:$("new-list-button"),exportButton:$("export-button"),importDataButton:$("import-data-button"),restoreButton:$("restore-button"),importDataFile:$("import-data-file"),barList:$("bar-list"),barListLabel:$("bar-list-label"),barProducts:$("bar-products"),barChat:$("bar-chat"),barShare:$("bar-share"),
+    itemDialog:$("item-dialog"),itemForm:$("item-form"),itemTitle:$("item-dialog-title"),itemClose:$("item-close"),itemCancel:$("item-cancel"),itemName:$("item-name"),itemQuantity:$("item-quantity"),itemAisle:$("item-aisle"),itemSaveProduct:$("item-save-product"),
+    productDialog:$("product-dialog"),productForm:$("product-form"),productTitle:$("product-dialog-title"),productClose:$("product-close"),productCancel:$("product-cancel"),productName:$("product-name"),productQuantity:$("product-quantity"),productAisle:$("product-aisle"),
+    chatDialog:$("chat-dialog"),chatForm:$("chat-form"),chatClose:$("chat-close"),chatCancel:$("chat-cancel"),chatText:$("chat-text"),pasteButton:$("paste-button"),choiceDialog:$("choice-dialog"),choiceTitle:$("choice-title"),choiceClose:$("choice-close"),choiceList:$("choice-list"),toast:$("toast"),toastMessage:$("toast-message"),toastAction:$("toast-action")
+  };
+  let editingItemId=null,editingProductId=null,courseMode=false,wakeLockRequested=false,wakeLockSentinel=null,toastTimer=null,toastActionHandler=null,pendingProduct=null;
 
-process.on("exit", () => {
-  if (!process.exitCode) process.stdout.write(`\n${passed} tests réussis.\n`);
-});
+  function clean(value,max=160){return String(value??"").replace(/\s+/g," ").trim().slice(0,max)}
+  function normalize(value){return clean(value,220).toLocaleLowerCase("fr").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/œ/g,"oe").replace(/æ/g,"ae").replace(/[’']/g," ").replace(/[^a-z0-9]+/g," ").trim()}
+  function uid(prefix){return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2,8)}`}
+  function productKey(value){if(ImportCore)return ImportCore.canonicalProductKey("",value);const n=normalize(value);return NAME_ALIASES[n]||n}
+  function isAisle(value){return AISLES.includes(value)}
+  function escapeHtml(value){return String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]))}
+  function sameKeywordToken(actual,expected){if(actual===expected)return true;if(!/[sx]$/.test(expected)&&(actual===`${expected}s`||actual===`${expected}x`))return true;if(/[sx]$/.test(expected)&&expected.length>2&&actual===expected.slice(0,-1))return true;return false}
+  function hasSemanticKeyword(label,word){const haystack=normalize(label).split(" ").filter(Boolean),needle=normalize(word).split(" ").filter(Boolean);if(!needle.length||needle.length>haystack.length)return false;for(let start=0;start<=haystack.length-needle.length;start++){let matches=true;for(let index=0;index<needle.length;index++){if(!sameKeywordToken(haystack[start+index],needle[index])){matches=false;break}}if(matches)return true}return false}
+  function classify(label){
+    const normalizedLabel=normalize(label);
+    if(/(?:^| )boite(?: |$)/.test(normalizedLabel)&&/(?:^| )tomates?(?: |$)/.test(normalizedLabel))return "Conserves";
+    for(const aisle of CLASSIFICATION_ORDER){if((KEYWORDS[aisle]||[]).some(word=>hasSemanticKeyword(label,word)))return aisle}
+    return "Divers";
+  }
+  function resolveAisle(name,quantity,fallback="",source=""){const semantic=classify(`${source} ${name} ${quantity}`);return semantic!=="Divers"?semantic:(isAisle(fallback)?fallback:"Divers")}
+  function normalizeGarlic(entry){
+    if(!entry)return entry;const copy={...entry},name=normalize(copy.name),quantity=normalize(copy.quantity);
+    if(/(?:^| )ail(?: |$)/.test(name)&&(/(?:^| )gousses?(?: |$)/.test(name)||/(?:^| )gousses?(?: |$)/.test(quantity))){copy.name="Ail";copy.quantity="1 tête"}
+    else if(/(?:^| )ail(?: |$)/.test(name)&&/(?:^| )tetes?(?: |$)/.test(name)){copy.name="Ail";copy.quantity=copy.quantity||"1 tête"}
+    return copy;
+  }
+  function headingKey(value){return normalize(String(value??"").replace(/[*_#]+/g," "))}
+  function fakeHeading(entry){if(!entry)return false;const quantity=clean(entry.quantity??entry.qty??entry.quantite,80);if(quantity)return false;const name=headingKey(entry.name??entry.label??entry.article),aisle=entry.aisle??entry.rayon;if(NON_ARTICLE_HEADINGS.has(name)||LEGACY_FALSE_HEADINGS.has(name))return true;return AMBIGUOUS_LEGACY_HEADINGS.has(name)&&isAisle(aisle)&&aisle!==HEADING_ALIASES[name]}
+  function makeItem(raw,reclassify=false){if(!raw)return null;if(typeof raw==="string")raw={name:raw};const prepared={...raw,name:raw.name??raw.label??raw.article,quantity:raw.quantity??raw.qty??raw.quantite};const normalized=normalizeGarlic(prepared),name=clean(normalized.name,140),quantity=clean(normalized.quantity,80),requestedAisle=normalized.aisle??normalized.rayon;if(!name||fakeHeading({name,quantity,aisle:requestedAisle}))return null;const aisle=reclassify?resolveAisle(name,quantity,requestedAisle):(isAisle(requestedAisle)?requestedAisle:classify(`${name} ${quantity}`));const item={...normalized,id:clean(normalized.id,100)||uid("item"),name,quantity,aisle,checked:Boolean(normalized.checked??normalized.done??normalized.achete),createdAt:Number(normalized.createdAt)||Date.now()};if(ImportCore&&Array.isArray(normalized.mcContributions)){const contributions=normalized.mcContributions.map(ImportCore.normalizeContribution).filter(Boolean);if(contributions.length){item.mcContributions=contributions;item.productKey=ImportCore.itemProductKey(item);item.origin=clean(normalized.origin,40)||"mixed"}}return item}
+  function makeProduct(raw,reclassify=false){if(!raw)return null;if(typeof raw==="string")raw={name:raw};const prepared={...raw,name:raw.name??raw.label??raw.article,quantity:raw.quantity??raw.qty??raw.quantite};const normalized=normalizeGarlic(prepared),name=clean(normalized.name,140),quantity=clean(normalized.quantity,80),requestedAisle=normalized.aisle??normalized.rayon;if(!name||fakeHeading({name,quantity,aisle:requestedAisle}))return null;const aisle=reclassify?resolveAisle(name,quantity,requestedAisle):(isAisle(requestedAisle)?requestedAisle:classify(`${name} ${quantity}`));return {id:clean(normalized.id,100)||uid("product"),name,quantity,aisle}}
+  function uniqueProducts(products,reclassify=false){const seen=new Set(),result=[];for(const raw of products||[]){const product=makeProduct(raw,reclassify);if(!product)continue;const key=productKey(product.name);if(seen.has(key))continue;seen.add(key);result.push(product)}return result}
+  function consolidateItems(items,reclassify=false){const result=[];for(const raw of items||[]){const item=makeItem(raw,reclassify);if(!item)continue;let existingIndex=-1,provenanceMerge=null;for(let index=0;index<result.length;index++){const entry=result[index];if(productKey(entry.name)!==productKey(item.name))continue;const hasProvenance=Array.isArray(entry.mcContributions)||Array.isArray(item.mcContributions);if(hasProvenance&&ImportCore){const candidate=ImportCore.mergeStoredItems(entry,item);if(candidate){existingIndex=index;provenanceMerge=candidate;break}continue}existingIndex=index;break}if(existingIndex<0){result.push(item);continue}if(provenanceMerge){result[existingIndex]=makeItem(provenanceMerge,reclassify);continue}const existing=result[existingIndex];if(existing.checked!==item.checked){if(existing.checked)result[existingIndex]=item;continue}const merged=mergeQuantities(existing.quantity,item.quantity);existing.quantity=merged.quantity;existing.aisle=resolveAisle(existing.name,existing.quantity,existing.aisle||item.aisle)}return result}
+  function loadJson(key,fallback){try{const value=JSON.parse(localStorage.getItem(key)||"null");return value??fallback}catch(error){return fallback}}
+  function backupLegacyState(){try{const raw=localStorage.getItem(STORAGE_KEY);if(!raw||localStorage.getItem(MIGRATION_BACKUP_KEY))return;let version=0;try{const parsed=JSON.parse(raw),source=parsed&&parsed.state?parsed.state:parsed;version=Number(source?.version)||0}catch(error){}if(version<APP_VERSION)localStorage.setItem(MIGRATION_BACKUP_KEY,raw)}catch(error){}}
+  function loadState(){
+    const raw=loadJson(STORAGE_KEY,{}),source=raw&&raw.state?raw.state:raw;
+    const products=Array.isArray(source.products)?source.products:DEFAULT_PRODUCTS;
+    const items=Array.isArray(source.items)?source.items:[];
+    const reclassify=(Number(source.version)||0)<APP_VERSION;
+    const loaded={...source,version:APP_VERSION,items:consolidateItems(items,reclassify),products:uniqueProducts(products,reclassify),mcImportHistory:ImportCore?ImportCore.normalizeHistory(source.mcImportHistory):source.mcImportHistory,updatedAt:Date.now()};
+    const courgette=loaded.products.find(p=>productKey(p.name)==="courgette");if(courgette&&!courgette.quantity)courgette.quantity="à l’unité | filet de 4/5";
+    return loaded;
+  }
+  function save(){state.version=APP_VERSION;state.updatedAt=Date.now();try{localStorage.setItem(STORAGE_KEY,JSON.stringify(state));localStorage.setItem(USAGE_KEY,JSON.stringify(usage))}catch(error){showToast("L’enregistrement local est saturé.")}}
+  function snapshotPrevious(){try{localStorage.setItem(PREVIOUS_KEY,JSON.stringify(state.items))}catch(error){}}
+  function openDialog(dialog){if(!dialog)return;try{if(!dialog.open)dialog.showModal()}catch(error){dialog.setAttribute("open","")}}
+  function closeDialog(dialog){if(!dialog)return;try{dialog.close()}catch(error){dialog.removeAttribute("open")}}
+  function scrollToId(id){document.getElementById(id)?.scrollIntoView({behavior:"smooth",block:"start"})}
+  function showToast(message,actionLabel="",action=null){clearTimeout(toastTimer);toastActionHandler=action;els.toastMessage.textContent=message;els.toastAction.hidden=!action;els.toastAction.textContent=actionLabel||"Annuler";els.toast.classList.toggle("has-action",Boolean(action));els.toast.classList.add("is-visible");toastTimer=setTimeout(()=>{els.toast.classList.remove("is-visible");els.toast.classList.remove("has-action");toastActionHandler=null},action?6000:3000)}
+  function commit(message=""){state.items=consolidateItems(state.items);state.products=uniqueProducts(state.products);save();render();if(message)showToast(message)}
+  function itemExists(product){return state.items.some(item=>!item.checked&&productKey(item.name)===productKey(product.name))}
+
+  const UNIT_ALIASES={"g":"g","kg":"kg","ml":"ml","cl":"cl","l":"l","unite":"unité","unites":"unité","piece":"unité","pieces":"unité","tete":"tête","tetes":"tête","gousse":"gousse","gousses":"gousse","epi":"épi","epis":"épi","bouquet":"bouquet","bouquets":"bouquet","paquet":"paquet","paquets":"paquet","filet":"filet","filets":"filet","boite":"boîte","boites":"boîte","bouteille":"bouteille","bouteilles":"bouteille","pot":"pot","pots":"pot","sachet":"sachet","sachets":"sachet","barquette":"barquette","barquettes":"barquette","tranche":"tranche","tranches":"tranche"};
+  function parseQuantity(value){const raw=clean(value,80),n=normalize(raw);if(!raw)return null;let match=n.match(/^(\d+(?:[.,]\d+)?)\s*([a-z]+)?$/);if(!match)return null;let amount=Number(match[1].replace(",",".")),unit=UNIT_ALIASES[match[2]||"unite"]||match[2]||"unité";if(!Number.isFinite(amount))return null;let kind="count",base=amount;if(unit==="kg"){kind="weight";base=amount*1000}else if(unit==="g"){kind="weight"}else if(unit==="l"){kind="volume";base=amount*1000}else if(unit==="cl"){kind="volume";base=amount*10}else if(unit==="ml"){kind="volume"}else kind=`count:${unit}`;return {kind,base,unit}}
+  function formatQuantity(parsed){if(!parsed)return "";if(parsed.kind==="weight")return parsed.base>=1000&&parsed.base%1000===0?`${parsed.base/1000} kg`:`${parsed.base} g`;if(parsed.kind==="volume")return parsed.base>=1000&&parsed.base%1000===0?`${parsed.base/1000} l`:parsed.base%10===0?`${parsed.base/10} cl`:`${parsed.base} ml`;const unit=parsed.kind.startsWith("count:")?parsed.kind.slice(6):"unité";const plural=parsed.base>1?(unit==="unité"?"unités":unit+"s"):unit;return unit==="unité"?String(parsed.base):`${parsed.base} ${plural}`}
+  function mergeQuantities(a,b){const first=clean(a,80),second=clean(b,80);if(!first)return {quantity:second,calculated:false};if(!second||normalize(first)===normalize(second))return {quantity:first,calculated:false};const pa=parseQuantity(first),pb=parseQuantity(second);if(pa&&pb&&pa.kind===pb.kind)return {quantity:formatQuantity({...pa,base:pa.base+pb.base}),calculated:true};return {quantity:`${first} + ${second}`,calculated:false}}
+  backupLegacyState();
+  let state=loadState();
+  let usage=loadJson(USAGE_KEY,{});if(!usage||typeof usage!=="object"||Array.isArray(usage))usage={};
+  function addOrMergeItem(raw){const item=makeItem(raw);if(!item)return {status:"unchanged",item:null,calculated:false};const candidates=state.items.filter(entry=>productKey(entry.name)===productKey(item.name));let existing=null,provenanceMerge=null;for(const candidate of candidates){const hasProvenance=Array.isArray(candidate.mcContributions)||Array.isArray(item.mcContributions);if(hasProvenance&&ImportCore){const mergedCandidate=ImportCore.mergeStoredItems(candidate,item);if(mergedCandidate){existing=candidate;provenanceMerge=mergedCandidate;break}continue}existing=candidate;break}if(!existing){state.items.push(item);return {status:"added",item,calculated:false}}if(provenanceMerge){const index=state.items.indexOf(existing),wasChecked=existing.checked;provenanceMerge.checked=false;state.items[index]=makeItem(provenanceMerge);return {status:wasChecked?"reactivated":"merged",item:state.items[index],calculated:true}}if(existing.checked){existing.checked=false;existing.quantity=item.quantity||existing.quantity;existing.aisle=resolveAisle(existing.name,existing.quantity,item.aisle||existing.aisle);existing.createdAt=item.createdAt;return {status:"reactivated",item:existing,calculated:false}}const merged=mergeQuantities(existing.quantity,item.quantity);if(merged.quantity===existing.quantity)return {status:"unchanged",item:existing,calculated:false};existing.quantity=merged.quantity;existing.aisle=resolveAisle(existing.name,existing.quantity,existing.aisle||item.aisle);return {status:"merged",item:existing,calculated:merged.calculated}}
+  function bumpUsage(name){const key=productKey(name);usage[key]=(Number(usage[key])||0)+1}
+  function productChoices(product){const raw=clean(product?.quantity,80);return raw?raw.split(/\s*[|;]\s*/).map(value=>clean(value,80)).filter(Boolean):[]}
+  function addChosenProduct(product,quantity){if(itemExists(product)){closeDialog(els.choiceDialog);showToast(`${product.name} est déjà dans la liste.`,"Voir la liste",()=>scrollToId("list-title"));return}addOrMergeItem({name:product.name,quantity,aisle:product.aisle});bumpUsage(product.name);pendingProduct=null;closeDialog(els.choiceDialog);commit();showToast(`${product.name} ajouté à la liste.`,"Voir la liste",()=>scrollToId("list-title"))}
+  function addProductToList(product){if(itemExists(product)){showToast(`${product.name} est déjà dans la liste.`,"Voir la liste",()=>scrollToId("list-title"));return}const choices=productChoices(product);if(choices.length>1){pendingProduct=product;els.choiceTitle.textContent=product.name;els.choiceList.innerHTML="";for(const choice of choices){const button=document.createElement("button");button.type="button";button.className="choice-button";button.innerHTML=`<strong>${escapeHtml(choice)}</strong><small>Ajouter à la liste</small>`;button.addEventListener("click",()=>addChosenProduct(product,choice));els.choiceList.append(button)}openDialog(els.choiceDialog);return}addOrMergeItem({name:product.name,quantity:choices[0]||product.quantity,aisle:product.aisle});bumpUsage(product.name);commit();showToast(`${product.name} ajouté à la liste.`,"Voir la liste",()=>scrollToId("list-title"))}
+
+  function produceRank(item){const label=`${item.name} ${item.quantity}`;if(VEGETABLE_WORDS.some(word=>hasSemanticKeyword(label,word)))return 0;if(FRUIT_WORDS.some(word=>hasSemanticKeyword(label,word)))return 1;return 0}
+  function visibleItems(){return state.items.filter(item=>!item.checked)}
+  function sortedItems(){return visibleItems().slice().sort((a,b)=>{const aisleDiff=AISLES.indexOf(a.aisle)-AISLES.indexOf(b.aisle);if(aisleDiff)return aisleDiff;if(a.aisle==="Fruits et légumes"){const rank=produceRank(a)-produceRank(b);if(rank)return rank}return (a.createdAt||0)-(b.createdAt||0)})}
+  function renderStatus(){const remaining=visibleItems().length,total=state.items.length,bought=total-remaining,percent=total?Math.round(bought*100/total):0;els.progressBadge.textContent=String(remaining);els.counterLabel.textContent=remaining===1?"article":"articles";els.progressPercent.textContent=`${percent} %`;els.progressFill.style.width=`${percent}%`;els.progressTrack.setAttribute("aria-valuenow",String(percent));els.progressTrack.setAttribute("aria-valuetext",`${percent} %`);els.listCount.textContent=`${remaining} restant${remaining>1?"s":""}`;els.emptyState.hidden=total>0;if(!total){els.statusMain.textContent="Votre liste est vide";els.statusSub.textContent="Ajoutez un article ou collez la liste préparée avec Chat."}else if(!remaining){els.statusMain.textContent="Courses terminées ✓";els.statusSub.textContent="Tout est coché. Votre liste reste enregistrée jusqu’à ce que vous choisissiez de la vider."}else{els.statusMain.textContent=remaining===1?"1 article à prendre":`${remaining} articles à prendre`;els.statusSub.textContent=bought?`${bought} déjà pris. Les lignes cochées disparaissent de la vue.`:"Votre liste est prête, classée par rayons."}els.barListLabel.textContent=remaining?`Liste (${remaining})`:"Liste";els.barList.classList.toggle("has-items",total>0)}
+  function renderItems(){const groups=new Map();for(const item of sortedItems()){if(!groups.has(item.aisle))groups.set(item.aisle,[]);groups.get(item.aisle).push(item)}els.aislesRoot.innerHTML="";for(const aisle of AISLES){const items=groups.get(aisle)||[];if(!items.length)continue;const details=document.createElement("details");details.className="aisle";details.open=true;const summary=document.createElement("summary");summary.className="aisle-summary";summary.innerHTML=`<span class="aisle-chevron">›</span><span><span class="aisle-name">${escapeHtml(aisle)}</span><span class="aisle-count">${items.length} article${items.length>1?"s":""}</span></span><button class="check-all" type="button">Tout cocher</button>`;summary.querySelector(".check-all").addEventListener("click",event=>{event.preventDefault();event.stopPropagation();const changed=[];for(const item of items){item.checked=true;changed.push(item.id)}commit();showToast(`${items.length} article${items.length>1?"s":""} coché${items.length>1?"s":""}.`,"Annuler",()=>{for(const id of changed){const item=state.items.find(entry=>entry.id===id);if(item)item.checked=false}commit()})});const box=document.createElement("div");box.className="items";for(const item of items){const row=document.createElement("div");row.className="item";row.innerHTML=`<input class="item-check" type="checkbox" aria-label="Cocher ${escapeHtml(item.name)}"><div class="item-label">${item.quantity?`<span class="quantity">${escapeHtml(item.quantity)}</span>`:""}${escapeHtml(item.name)}</div><button class="icon-button edit" type="button" aria-label="Modifier ${escapeHtml(item.name)}">✎</button><button class="icon-button delete" type="button" aria-label="Supprimer ${escapeHtml(item.name)}">×</button>`;row.querySelector(".item-check").addEventListener("change",()=>{item.checked=true;commit();showToast(`${item.name} coché.`,"Annuler",()=>{item.checked=false;commit()})});row.querySelector(".edit").addEventListener("click",()=>openItemDialog(item));row.querySelector(".delete").addEventListener("click",()=>deleteItem(item));box.append(row)}details.append(summary,box);els.aislesRoot.append(details)}}
+  function renderProducts(){const q=normalize(els.productSearch.value),products=state.products.filter(product=>!q||normalize(`${product.name} ${product.quantity} ${product.aisle}`).includes(q)).slice().sort((a,b)=>(Number(usage[productKey(b.name)])||0)-(Number(usage[productKey(a.name)])||0)||a.name.localeCompare(b.name,"fr"));els.productsCount.textContent=`(${state.products.length})`;els.emptyProducts.hidden=products.length>0;els.productsList.innerHTML="";for(const product of products){const row=document.createElement("div");row.className="product-row";const present=itemExists(product),choices=productChoices(product);row.innerHTML=`<button class="product-add${present?" is-present":""}" type="button"><strong>${escapeHtml(product.name)}</strong><small>${present?"✓ Dans la liste":choices.length>1?"Touchez pour choisir":"Touchez pour ajouter"} · ${escapeHtml(product.aisle)}</small></button><button class="icon-button edit" type="button" aria-label="Modifier ${escapeHtml(product.name)}">✎</button><button class="icon-button delete" type="button" aria-label="Supprimer ${escapeHtml(product.name)}">×</button>`;row.querySelector(".product-add").addEventListener("click",()=>addProductToList(product));row.querySelector(".edit").addEventListener("click",()=>openProductDialog(product));row.querySelector(".delete").addEventListener("click",()=>deleteProduct(product));els.productsList.append(row)}}
+  function render(){renderStatus();renderItems();renderProducts()}
+
+  function fillAisles(){for(const select of [els.itemAisle,els.productAisle]){select.innerHTML=AISLES.map(aisle=>`<option value="${escapeHtml(aisle)}">${escapeHtml(aisle)}</option>`).join("")}}
+  function openItemDialog(item=null){editingItemId=item?.id||null;els.itemTitle.textContent=item?"Modifier l’article":"Ajouter un article";els.itemName.value=item?.name||"";els.itemQuantity.value=item?.quantity||"";els.itemAisle.value=item?.aisle||"Divers";els.itemSaveProduct.checked=false;openDialog(els.itemDialog);setTimeout(()=>els.itemName.focus(),50)}
+  function openProductDialog(product=null){editingProductId=product?.id||null;els.productTitle.textContent=product?"Modifier le produit":"Ajouter un produit";els.productName.value=product?.name||"";els.productQuantity.value=product?.quantity||"";els.productAisle.value=product?.aisle||"Divers";openDialog(els.productDialog);setTimeout(()=>els.productName.focus(),50)}
+  function deleteItem(item){const index=state.items.findIndex(entry=>entry.id===item.id);if(index<0)return;state.items.splice(index,1);commit();showToast(`${item.name} supprimé.`,"Annuler",()=>{state.items.splice(index,0,item);commit()})}
+  function deleteProduct(product){if(!confirm(`Supprimer ${product.name} de Mes produits ?`))return;state.products=state.products.filter(entry=>entry.id!==product.id);commit(`${product.name} supprimé de Mes produits.`)}
+  function submitItem(event){event.preventDefault();const name=clean(els.itemName.value,140),quantity=clean(els.itemQuantity.value,80),aisle=els.itemAisle.value;if(!name)return;const existing=editingItemId?state.items.find(item=>item.id===editingItemId):null;if(existing){const index=state.items.indexOf(existing),changes={name,quantity,aisle,checked:false};state.items[index]=makeItem(ImportCore?ImportCore.detachItemToManual(existing,changes):{...existing,...changes})}else addOrMergeItem({name,quantity,aisle,createdAt:Date.now()});if(els.itemSaveProduct.checked&&!state.products.some(product=>productKey(product.name)===productKey(name)))state.products.push(makeProduct({name,quantity,aisle}));closeDialog(els.itemDialog);commit(existing?`${name} modifié.`:`${name} ajouté.`)}
+  function submitProduct(event){event.preventDefault();const name=clean(els.productName.value,140),quantity=clean(els.productQuantity.value,80),aisle=els.productAisle.value;if(!name)return;const existing=editingProductId?state.products.find(product=>product.id===editingProductId):null;if(existing){existing.name=name;existing.quantity=quantity;existing.aisle=aisle}else if(!state.products.some(product=>productKey(product.name)===productKey(name)))state.products.push(makeProduct({name,quantity,aisle}));else{showToast(`${name} existe déjà dans Mes produits.`);return}closeDialog(els.productDialog);commit(existing?`${name} modifié.`:`${name} ajouté à Mes produits.`)}
+
+  function headingFrom(line){return HEADING_ALIASES[headingKey(line)]||null}
+  function parseLine(raw,currentAisle){let line=clean(String(raw).replace(/^\s*[-•·▪▫◦‣⁃–—*✓✔☐☑]+\s*/,"").replace(/\*\*/g,""),220);if(!line)return null;const heading=headingFrom(line);if(heading)return {heading};if(NON_ARTICLE_HEADINGS.has(headingKey(line)))return {skip:true};let name=line,quantity="";const sep=line.match(/^(.+?)\s+(?:—|–|-)\s+(.+)$/);if(sep){name=clean(sep[1],140);quantity=clean(sep[2],80)}else{const prefix=line.match(/^(\d+(?:[.,]\d+)?\s*(?:(?:petit(?:e)?|grand(?:e)?)\s+)?(?:kg|g|l|cl|ml|bo[iî]tes?|paquets?|filets?|bouteilles?|pots?|tranches?|pi[eè]ces?|barquettes?|sachets?|gousses?|t[eê]tes?|[eé]pis?|bouquets?))\s*(?:(?:de)\s+|d[’']\s*)(.+)$/i);if(prefix){quantity=clean(prefix[1],80);name=clean(prefix[2],140)}else{const number=line.match(/^(\d+(?:[.,]\d+)?)\s+(.+)$/);if(number){quantity=number[1];name=clean(number[2],140)}}}name=name.replace(/^[dD][e’']\s+/,"").trim();if(!name)return null;const displayName=name.charAt(0).toUpperCase()+name.slice(1);return normalizeGarlic({name:displayName,quantity,aisle:resolveAisle(displayName,quantity,currentAisle,line)})}
+  function parseChat(text){let aisle=null;const rows=[];for(const raw of String(text||"").split(/\r?\n/)){const parsed=parseLine(raw,aisle);if(!parsed||parsed.skip)continue;if(parsed.heading){aisle=parsed.heading;continue}parsed.aisle=resolveAisle(parsed.name,parsed.quantity,parsed.aisle||aisle);if(!fakeHeading(parsed))rows.push(parsed)}return rows}
+  function importChat(event){event.preventDefault();const rows=parseChat(els.chatText.value);if(!rows.length){showToast("Aucun article reconnu.");return}const mode=new FormData(els.chatForm).get("chat-mode")||"add";if(mode==="replace"){if(state.items.length&&!confirm("Remplacer la liste actuelle ?"))return;snapshotPrevious();state.items=[]}let added=0,merged=0,reactivated=0,unchanged=0,calculated=0;for(const row of rows){const result=addOrMergeItem({...row,createdAt:Date.now()+added+reactivated});if(result.status==="added")added++;else if(result.status==="reactivated")reactivated++;else if(result.status==="unchanged")unchanged++;else{merged++;if(result.calculated)calculated++}}closeDialog(els.chatDialog);els.chatForm.reset();commit();let message=`${added} article${added>1?"s":""} ajouté${added>1?"s":""}`;if(reactivated)message+=` · ${reactivated} réactivé${reactivated>1?"s":""}`;if(merged)message+=` · ${merged} regroupé${merged>1?"s":""}`;if(calculated)message+=` dont ${calculated} addition${calculated>1?"s":""}`;if(unchanged)message+=` · ${unchanged} déjà présent${unchanged>1?"s":""}`;showToast(`${message}.`)}
+
+  function buildShareText(){const sections=[];const items=sortedItems();for(const aisle of AISLES){const aisleItems=items.filter(item=>item.aisle===aisle);if(aisleItems.length)sections.push(`${aisle}\n${aisleItems.map(item=>`☐ ${item.quantity?item.quantity+" ":""}${item.name}`).join("\n")}`)}return sections.length?`Liste des courses\n\n${sections.join("\n\n")}`:""}
+  async function shareList(){const text=buildShareText();if(!text){showToast("La liste est vide.");return}if(navigator.share){try{await navigator.share({title:"Clair Courses",text});return}catch(error){if(error?.name==="AbortError")return}}try{await navigator.clipboard.writeText(text);showToast("Liste copiée.")}catch(error){prompt("Copiez votre liste :",text)}}
+  function newList(){if(!state.items.length){showToast("La liste est déjà vide.");return}if(!confirm("Vider toute la liste ?"))return;snapshotPrevious();state.items=[];commit("La liste a été vidée.")}
+  function restorePrevious(){const previous=loadJson(PREVIOUS_KEY,[]);if(!Array.isArray(previous)||!previous.length){showToast("Aucune liste précédente à restaurer.");return}if(state.items.length&&!confirm("Remplacer la liste actuelle par la précédente ?"))return;snapshotPrevious();state.items=previous.map(item=>({...item,checked:false}));commit("La liste précédente est restaurée.")}
+  function exportData(){const payload={app:"Clair Courses",version:APP_RELEASE,exportedAt:new Date().toISOString(),state,usage};const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),link=document.createElement("a");link.href=url;link.download=`clair-courses-${new Date().toISOString().slice(0,10)}.json`;link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);showToast("Sauvegarde créée.")}
+  async function importData(file){if(!file)return;try{const payload=JSON.parse(await file.text()),source=payload.state||payload;if(!source||(!Array.isArray(source.items)&&!Array.isArray(source.products)))throw new Error("format");if(!confirm("Importer cette sauvegarde et remplacer les données actuelles ?"))return;snapshotPrevious();const reclassify=(Number(source.version)||0)<APP_VERSION,products=Array.isArray(source.products)?source.products:DEFAULT_PRODUCTS;state={...source,version:APP_VERSION,items:consolidateItems(source.items||[],reclassify),products:uniqueProducts(products,reclassify),mcImportHistory:ImportCore?ImportCore.normalizeHistory(source.mcImportHistory):source.mcImportHistory,updatedAt:Date.now()};usage=payload.usage&&typeof payload.usage==="object"?payload.usage:{};commit("Sauvegarde importée.")}catch(error){showToast("Ce fichier n’est pas une sauvegarde Clair Courses valide.")}finally{els.importDataFile.value=""}}
+  async function requestWakeLock(){if(!("wakeLock" in navigator)){showToast("L’iPhone ne permet pas de garder l’écran allumé ici.");wakeLockRequested=false;updateWakeButton();return}try{wakeLockSentinel=await navigator.wakeLock.request("screen");wakeLockSentinel.addEventListener("release",()=>{wakeLockSentinel=null;updateWakeButton()});updateWakeButton()}catch(error){wakeLockRequested=false;updateWakeButton();showToast("Impossible de garder l’écran allumé pour le moment.")}}
+  function updateWakeButton(){els.wakeLockButton.setAttribute("aria-pressed",wakeLockRequested&&Boolean(wakeLockSentinel));els.wakeLockButton.textContent=wakeLockRequested&&wakeLockSentinel?"☀️ Écran maintenu allumé":"☀️ Garder l’écran allumé"}
+  async function toggleWakeLock(){wakeLockRequested=!wakeLockRequested;if(wakeLockRequested)await requestWakeLock();else{try{await wakeLockSentinel?.release()}catch(error){}wakeLockSentinel=null;updateWakeButton()}}
+  function toggleCourseMode(){courseMode=!courseMode;document.body.classList.toggle("course-mode",courseMode);els.courseModeButton.setAttribute("aria-pressed",courseMode);els.courseModeButton.textContent=courseMode?"✓ Quitter le Mode Courses":"🛒 Mode Courses";if(courseMode&&!wakeLockRequested){wakeLockRequested=true;requestWakeLock()}scrollToId("list-title")}
+
+  fillAisles();
+  els.quickAdd.addEventListener("click",()=>openItemDialog());els.quickChat.addEventListener("click",()=>openDialog(els.chatDialog));els.courseModeButton.addEventListener("click",toggleCourseMode);els.wakeLockButton.addEventListener("click",toggleWakeLock);
+  els.barList.addEventListener("click",()=>scrollToId("list-title"));els.barProducts.addEventListener("click",()=>{els.productsPanel.open=true;scrollToId("products-panel")});els.barChat.addEventListener("click",()=>openDialog(els.chatDialog));els.barShare.addEventListener("click",shareList);
+  els.addProductButton.addEventListener("click",()=>openProductDialog());els.productSearch.addEventListener("input",renderProducts);els.shareButton.addEventListener("click",shareList);els.newListButton.addEventListener("click",newList);els.restoreButton.addEventListener("click",restorePrevious);els.exportButton.addEventListener("click",exportData);els.importDataButton.addEventListener("click",()=>els.importDataFile.click());els.importDataFile.addEventListener("change",event=>importData(event.target.files?.[0]));
+  els.itemForm.addEventListener("submit",submitItem);els.productForm.addEventListener("submit",submitProduct);els.chatForm.addEventListener("submit",importChat);
+  for(const [button,dialog] of [[els.itemClose,els.itemDialog],[els.itemCancel,els.itemDialog],[els.productClose,els.productDialog],[els.productCancel,els.productDialog],[els.chatClose,els.chatDialog],[els.chatCancel,els.chatDialog],[els.choiceClose,els.choiceDialog]])button.addEventListener("click",()=>closeDialog(dialog));
+  for(const dialog of [els.itemDialog,els.productDialog,els.chatDialog,els.choiceDialog])dialog.addEventListener("click",event=>{if(event.target===dialog)closeDialog(dialog)});
+  els.pasteButton.addEventListener("click",async()=>{try{els.chatText.value=await navigator.clipboard.readText();els.chatText.focus()}catch(error){els.chatText.focus();showToast("Maintenez votre doigt dans la zone puis choisissez Coller.")}});
+  els.toastAction.addEventListener("click",()=>{const action=toastActionHandler;els.toast.classList.remove("is-visible");toastActionHandler=null;if(action)action()});
+  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&wakeLockRequested&&!wakeLockSentinel)requestWakeLock()});
+  window.addEventListener("error",()=>showToast("Une erreur est survenue, mais vos données restent enregistrées."));
+
+  commit();
+})();
+</script>
+</body>
+</html>
