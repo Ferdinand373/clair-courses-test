@@ -66,7 +66,7 @@
         <div class="summary-item"><strong id="count-existing">0</strong><span>déjà présents</span></div>
         <div class="summary-item"><strong id="count-compatible">0</strong><span>fusions compatibles</span></div>
         <div class="summary-item"><strong id="count-incompatible">0</strong><span>à garder séparés</span></div>
-        <div class="summary-item"><strong id="count-reserve">0</strong><span>réserves décochées</span></div>
+        <div class="summary-item"><strong id="count-reserve">0</strong><span id="label-reserve">ingrédient décoché, non ajouté</span></div>
       </div>
 
       <section class="received" aria-labelledby="received-title">
@@ -232,6 +232,10 @@
       }[value] || Core.clean(value, 60);
     }
 
+    function reserveLabel(count) {
+      return count > 1 ? "ingrédients décochés, non ajoutés" : "ingrédient décoché, non ajouté";
+    }
+
     function renderReceivedItems() {
       const root = $("received-items");
       root.textContent = "";
@@ -239,7 +243,7 @@
         new: "Nouveau",
         compatible: "Sera regroupé",
         incompatible: "Restera séparé",
-        reserve: "Réserve décochée"
+        reserve: "Ingrédient décoché, non ajouté"
       };
       (preview.details || []).forEach(detail => {
         const row = document.createElement("div");
@@ -288,6 +292,7 @@
       $("count-compatible").textContent = String(preview.compatibleCount);
       $("count-incompatible").textContent = String(preview.incompatibleCount);
       $("count-reserve").textContent = String(preview.reserveCount);
+      $("label-reserve").textContent = reserveLabel(preview.reserveCount);
       $("anomaly-list").textContent = "";
       $("anomaly-notice").hidden = true;
       renderReceivedItems();
@@ -364,7 +369,7 @@
           result.summary.incompatible ? `${result.summary.incompatible} gardé${result.summary.incompatible > 1 ? "s" : ""} séparé${result.summary.incompatible > 1 ? "s" : ""}` : "",
           result.summary.removedItems ? `${result.summary.removedItems} ancien${result.summary.removedItems > 1 ? "s" : ""} import${result.summary.removedItems > 1 ? "s" : ""} remplacé${result.summary.removedItems > 1 ? "s" : ""}` : "",
           result.summary.manualPreserved ? `${result.summary.manualPreserved} article${result.summary.manualPreserved > 1 ? "s manuels préservés" : " manuel préservé"}` : "",
-          result.summary.ignoredReserve ? `${result.summary.ignoredReserve} réserve${result.summary.ignoredReserve > 1 ? "s" : ""} non envoyée${result.summary.ignoredReserve > 1 ? "s" : ""}` : ""
+          result.summary.ignoredReserve ? `${result.summary.ignoredReserve} ${reserveLabel(result.summary.ignoredReserve)}` : ""
         ].filter(Boolean);
         showResult(
           "Liste prête",
